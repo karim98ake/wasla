@@ -186,10 +186,17 @@ struct TranscriptLine: View {
             Text(line.who == "autre" ? "autre · \(line.lang)" : line.lang).font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(line.who == "autre" ? K.amber : K.gray2)
                 .padding(.horizontal, 5).frame(height: 16).background(Color(white: 0.13), in: RoundedRectangle(cornerRadius: 4))
-            Text(line.text).font(.system(size: line.lang == "ar" ? size + 2 : size)).textSelection(.enabled)
-                .multilineTextAlignment(line.lang == "ar" ? .trailing : .leading)
-                .frame(maxWidth: .infinity, alignment: line.lang == "ar" ? .trailing : .leading)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: line.lang == "ar" ? .trailing : .leading, spacing: 3) {
+                Text(line.text).font(.system(size: line.lang == "ar" ? size + 2 : size)).textSelection(.enabled)
+                    .multilineTextAlignment(line.lang == "ar" ? .trailing : .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                // what plain whisper heard, to see whether the Darija model did better
+                if let alt = line.alt {
+                    Text("whisper: " + alt).font(.system(size: size - 2)).foregroundStyle(K.gray2).textSelection(.enabled)
+                        .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: line.lang == "ar" ? .trailing : .leading)
         }
     }
 }

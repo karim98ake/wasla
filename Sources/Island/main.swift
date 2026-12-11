@@ -42,9 +42,33 @@ if CommandLine.arguments.dropFirst().first == "--transcribe", CommandLine.argume
     let a = CommandLine.arguments
     MainActor.assumeIsolated {
         let out = a.count > 3 ? URL(fileURLWithPath: a[3]) : FileManager.default.temporaryDirectory.appendingPathComponent("hder-test")
+        if Darija.installed, Darija.wanted {   // the same mix as a live recording, once the model is loaded
+            Darija.shared.warm()
+            for _ in 0..<120 where !Darija.shared.ready { Thread.sleep(forTimeInterval: 1) }
+        }
         let t0 = Date()
-        for l in HderRecorder.run(file: URL(fileURLWithPath: a[2]), into: out) { print("[\(Hder.clock(l.at))] (\(l.lang)) \(l.text)") }
+        for l in HderRecorder.run(file: URL(fileURLWithPath: a[2]), into: out) {
+            print("[\(Hder.clock(l.at))] (\(l.lang)) \(l.text)" + (l.alt.map { "\n        whisper: \($0)" } ?? ""))
+        }
         print(String(format: "— %.1f s, pieces in %@", Date().timeIntervalSince(t0), out.path))
+    }
+    exit(0)
+}
+// `Island --bench <recording folder>`: each piece by plain whisper and by the Darija model, side by side.
+if CommandLine.arguments.dropFirst().first == "--bench", CommandLine.arguments.count > 2 {
+    let d = URL(fileURLWithPath: CommandLine.arguments[2])
+    let pieces = ((try? FileManager.default.contentsOfDirectory(at: d, includingPropertiesForKeys: nil)) ?? [])
+        .filter { $0.pathExtension == "wav" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    print("Darija installed:", Darija.installed)
+    Darija.shared.warm()
+    for p in pieces {
+        let w = Hder.whisperOnly(p)
+        var dar: (text: String, p: Double)? = nil
+        for _ in 0..<60 { dar = Darija.shared.transcribe(p); if dar != nil { break }; Thread.sleep(forTimeInterval: 2) }
+        let pick = Hder.transcribeBoth(p)
+        print("\n\(p.lastPathComponent)\n  whisper (\(w?.1 ?? "-") p \(w.map { String(format: "%.2f", $0.2) } ?? "-")): \(w?.0 ?? "-")"
+              + "\n  darija  (p \(dar.map { String(format: "%.2f", $0.p) } ?? "-")): \(dar.map { String($0.text.prefix(120)) } ?? "-")"
+              + "\n  → \(pick?.2 == nil ? "whisper" : "darija")")
     }
     exit(0)
 }

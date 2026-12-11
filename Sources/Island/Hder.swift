@@ -15,6 +15,8 @@ struct HderLine: Identifiable, Equatable, Codable {
     let text: String
     /// « moi » (the mic) or « autre » (the Mac's sound: the other side of a call).
     var who: String? = nil
+    /// What plain whisper wrote, when the Darija model's text replaced it (to compare).
+    var alt: String? = nil
 }
 
 struct HderAction: Codable, Equatable, Hashable {
@@ -45,7 +47,33 @@ enum Hder {
     /// One piece through whisper: its text and language. A language outside ar/fr/en is redone as Arabic
     /// (Darija is often taken for Persian or Urdu).
     static func transcribe(_ wav: URL) -> (String, String)? {
-        func run(_ lang: String) -> (String, String)? {
+        transcribeBoth(wav).map { ($0.0, $0.1) }
+    }
+    /// Whisper first (it tells the language), then the Darija model when it is there. Returns text, language,
+    /// and whisper's own text when Darija replaced it.
+    /// Measured on his recordings (11 Dec): Darija heard as Arabic → Darija p 0.81; Darija heard as
+    /// confident English (« What's the deal number? », whisper p 0.90) → Darija p 0.56–0.59; real English →
+    /// Darija p 0.28 and nonsense; French → Darija loops (« نجيب نجيب… »). So: Arabic always goes to Darija,
+    /// confident French never does, anything else only when Darija is fairly sure and not looping.
+    static func transcribeBoth(_ wav: URL) -> (String, String, String?)? {
+        guard let w = whisperOnly(wav) else { return nil }
+        if w.1 == "fr" && w.2 >= 0.45 { return (w.0, w.1, nil) }
+        guard let d = Darija.shared.transcribe(wav), !d.text.isEmpty, d.text != w.0,
+              !ghosts.contains(d.text.lowercased()), !looping(d.text),
+              w.1 == "ar" || d.p >= 0.45 else { return (w.0, w.1, nil) }
+        return (d.text, "ar", w.0)
+    }
+    /// A model stuck repeating one word (« نجيب نجيب نجيب… »).
+    static func looping(_ t: String) -> Bool {
+        let words = t.split(whereSeparator: { $0.isWhitespace })
+        guard words.count >= 8 else { return false }
+        var run = 1, best = 1
+        for i in 1..<words.count { run = words[i] == words[i - 1] ? run + 1 : 1; best = max(best, run) }
+        return best >= 5
+    }
+    /// Text, language, and whisper's mean confidence over its words (0…1).
+    static func whisperOnly(_ wav: URL) -> (String, String, Double)? {
+        func run(_ lang: String) -> (String, String, Double)? {
             let out = wav.deletingPathExtension()
             let p = Process()
             p.executableURL = URL(fileURLWithPath: whisper)
@@ -56,9 +84,11 @@ enum Hder {
             guard let data = try? Data(contentsOf: out.appendingPathExtension("json")),
                   let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
             let detected = (o["result"] as? [String: Any])?["language"] as? String ?? lang
-            let text = ((o["transcription"] as? [[String: Any]]) ?? []).compactMap { $0["text"] as? String }
-                .joined().trimmingCharacters(in: .whitespacesAndNewlines)
-            return (text, detected)
+            let segs = (o["transcription"] as? [[String: Any]]) ?? []
+            let text = segs.compactMap { $0["text"] as? String }.joined().trimmingCharacters(in: .whitespacesAndNewlines)
+            let ps = segs.flatMap { ($0["tokens"] as? [[String: Any]]) ?? [] }
+                .filter { !(($0["text"] as? String) ?? "").hasPrefix("[_") }.compactMap { $0["p"] as? Double }
+            return (text, detected, ps.isEmpty ? 1 : ps.reduce(0, +) / Double(ps.count))
         }
         guard var r = run("auto") else { return nil }
         if !["ar", "fr", "en", "es"].contains(r.1), let again = run("ar") { r = again }
@@ -80,7 +110,8 @@ enum Hder {
     }
 
     static func transcriptText(_ lines: [HderLine]) -> String {
-        lines.map { "[\(clock($0.at))] (\($0.lang)) " + ($0.who == "autre" ? "autre: " : "") + $0.text }.joined(separator: "\n")
+        lines.map { "[\(clock($0.at))] (\($0.lang)) " + ($0.who == "autre" ? "autre: " : "") + $0.text
+            + ($0.alt.map { " {whisper: \($0)}" } ?? "") }.joined(separator: "\n")
     }
     static func clock(_ s: Double) -> String { String(format: "%02d:%02d", Int(s) / 60, Int(s) % 60) }
 
@@ -100,6 +131,7 @@ enum Hder {
     On y parle darija marocaine (écrite en arabe ou en lettres latines), français, anglais et arabe, souvent mélangés. \
     La transcription a des erreurs : devine le sens, ne recopie pas les erreurs. N'invente rien qui n'a pas été dit. \
     Les lignes marquées « autre: » viennent du son de l'ordinateur (l'autre personne dans un appel) ; les autres, du micro. \
+    Quand une ligne finit par {whisper: …}, c'est une deuxième lecture du même passage par un autre modèle : garde celle qui a du sens. \
     Réponds en français simple et court. \
     « titre » : 3 à 6 mots. « resume » : l'essentiel en 3 à 6 phrases. \
     « actions » : chaque chose à faire, avec qui la fait et quand si c'est dit. \
@@ -312,6 +344,7 @@ final class HderRecorder: ObservableObject {
             phase = .failed("L-micro ma bghach ybda: \(error.localizedDescription)"); return
         }
         started = Date(); phase = .recording
+        Darija.shared.warm()
         Store.log("hder start \(mode.rawValue) \(d.lastPathComponent) input \(Int(inFormat.sampleRate)) Hz")
 
         // the other side of a call: the Mac's own sound, in its own pieces
@@ -337,9 +370,9 @@ final class HderRecorder: ObservableObject {
         if showLevel { c.onLevel = { l in Task { @MainActor in self.level = l } } }
         c.onPiece = { url, at, who in
             self.work.async {
-                guard let (text, lang) = Hder.transcribe(url) else { return }
+                guard let (text, lang, alt) = Hder.transcribeBoth(url) else { return }
                 self.lineCount += 1
-                self.written.append(HderLine(id: self.lineCount, at: at, lang: lang, text: text, who: who))
+                self.written.append(HderLine(id: self.lineCount, at: at, lang: lang, text: text, who: who, alt: alt))
                 self.written.sort { $0.at < $1.at }
                 let l = self.written
                 // on disk at once: a crash or a restart keeps what was said
@@ -361,6 +394,7 @@ final class HderRecorder: ObservableObject {
         // after every piece queued before it: the full transcript
         g.notify(queue: work) { let l = self.written; Task { @MainActor in self.lines = l; self.finish() } }
         mic = nil; sys = nil; systemOn = false
+        Darija.shared.release()
         Store.log("hder stop after \(Int(Date().timeIntervalSince(started ?? Date()))) s")
     }
 
@@ -407,7 +441,7 @@ final class HderRecorder: ObservableObject {
         let c = Chunker(who: "moi", prefix: "piece", folder: d)
         var out: [HderLine] = []
         c.onPiece = { url, at, who in
-            if let (text, lang) = Hder.transcribe(url) { out.append(HderLine(id: out.count + 1, at: at, lang: lang, text: text, who: who)) }
+            if let (text, lang, alt) = Hder.transcribeBoth(url) { out.append(HderLine(id: out.count + 1, at: at, lang: lang, text: text, who: who, alt: alt)) }
         }
         c.queue.sync {
             while let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: 4096), (try? f.read(into: buf)) != nil, buf.frameLength > 0 {

@@ -26,8 +26,14 @@ for line in sys.stdin:
             audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
         feats = proc(audio, sampling_rate=16000, return_tensors="pt").input_features.to(dev, torch.float16)
         with torch.no_grad():
-            ids = model.generate(feats, language="ar", task="transcribe", max_new_tokens=440)
-        text = proc.batch_decode(ids, skip_special_tokens=True)[0].strip()
-        print(json.dumps({"path": path, "text": text}, ensure_ascii=False), flush=True)
+            # ~12 tokens a second of speech is plenty; a stuck loop stops there instead of at 440
+            cap = min(440, int(len(audio) / 16000 * 12) + 16)
+            out = model.generate(feats, language="ar", task="transcribe", max_new_tokens=cap,
+                                 return_dict_in_generate=True, output_scores=True)
+            # mean probability of the words it wrote: low when the audio was not Darija at all
+            s = model.compute_transition_scores(out.sequences, out.scores, normalize_logits=True)[0]
+            p = float(torch.exp(s.float()).mean()) if s.numel() else 0.0
+        text = proc.batch_decode(out.sequences, skip_special_tokens=True)[0].strip()
+        print(json.dumps({"path": path, "text": text, "p": round(p, 3)}, ensure_ascii=False), flush=True)
     except Exception as e:  # one bad piece never stops the server
         print(json.dumps({"path": path, "error": str(e)}), flush=True)

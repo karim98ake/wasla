@@ -27,6 +27,7 @@ cp "$BIN" "$APP/Contents/MacOS/Island"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 for d in Audio Quran Adhkar; do [ -d "Resources/$d" ] && cp -R "Resources/$d" "$APP/Contents/Resources/"; done
 cp Resources/SOURCES.md "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/Resources/Darija" && cp scripts/darija/serve.py "$APP/Contents/Resources/Darija/"
 cp -R "$ADAPTER" "$APP/Contents/Resources/"
 cp ThirdParty/mediaremote-adapter/bin/mediaremote-adapter.pl "$APP/Contents/Resources/"
 cp ThirdParty/mediaremote-adapter/LICENSE "$APP/Contents/Resources/MediaRemoteAdapter-LICENSE.txt"
