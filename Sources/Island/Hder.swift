@@ -1,0 +1,356 @@
+import AVFoundation
+import Foundation
+
+/// « Hder »: one click starts it, it keeps writing what is said (Darija, French, English, Arabic, mixed),
+/// and on stop it asks Claude for a summary, the actions and the questions to ask next.
+///
+/// How: the mic is cut into pieces at pauses (4–20 s), so each piece has one language and whisper can
+/// follow him switching. Pieces without a voice are dropped (whisper invents « you » on silence).
+/// Each piece is kept as a WAV next to the transcript, so a better Darija model can redo them later.
+/// Everything lives in Application Support/Island/hder/<day-time>/ (about 2 MB a minute).
+struct HderLine: Identifiable, Equatable, Codable {
+    let id: Int
+    let at: Double          // seconds from the start
+    let lang: String
+    let text: String
+}
+
+struct HderAction: Codable, Equatable, Hashable {
+    var quoi: String
+    var qui: String?
+    var quand: String?
+}
+
+struct HderNote: Codable, Equatable {
+    var titre: String
+    var resume: String
+    var actions: [HderAction]
+    var questions: [String]
+    var langues: [String]?
+}
+
+enum Hder {
+    static let root = Store.dir.appendingPathComponent("hder")
+    /// Present while a recording runs: scripts/run.sh refuses to restart the island then.
+    static let marker = root.appendingPathComponent("recording")
+    static let whisper = "/opt/homebrew/bin/whisper-cli"
+    static let model = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent(".local/share/whisper-models/ggml-large-v3-turbo-q5_0.bin").path
+    /// Whisper's usual inventions on noise.
+    static let ghosts: Set<String> = ["you", ".", "thank you.", "thanks for watching!", "merci.", "sous-titres réalisés par la communauté d'amara.org",
+                                     "ترجمة نانسي قنقر", "شكرا لكم على المشاهدة", "شكرا للمشاهدة", "اشتركوا في القناة"]
+
+    /// One piece through whisper: its text and language. A language outside ar/fr/en is redone as Arabic
+    /// (Darija is often taken for Persian or Urdu).
+    static func transcribe(_ wav: URL) -> (String, String)? {
+        func run(_ lang: String) -> (String, String)? {
+            let out = wav.deletingPathExtension()
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: whisper)
+            p.arguments = ["-m", model, "-f", wav.path, "-l", lang, "-nt", "-np", "-ojf", "-of", out.path, "-t", "6"]
+            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+            do { try p.run() } catch { return nil }
+            p.waitUntilExit()
+            guard let data = try? Data(contentsOf: out.appendingPathExtension("json")),
+                  let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+            let detected = (o["result"] as? [String: Any])?["language"] as? String ?? lang
+            let text = ((o["transcription"] as? [[String: Any]]) ?? []).compactMap { $0["text"] as? String }
+                .joined().trimmingCharacters(in: .whitespacesAndNewlines)
+            return (text, detected)
+        }
+        guard var r = run("auto") else { return nil }
+        if !["ar", "fr", "en", "es"].contains(r.1), let again = run("ar") { r = again }
+        if r.0.isEmpty || ghosts.contains(r.0.lowercased()) { return nil }
+        return r
+    }
+
+    /// 16 kHz mono 16-bit WAV.
+    static func writeWAV(_ samples: [Int16], to url: URL) {
+        var d = Data()
+        func u32(_ v: UInt32) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 4)) }
+        func u16(_ v: UInt16) { var x = v.littleEndian; d.append(Data(bytes: &x, count: 2)) }
+        let bytes = UInt32(samples.count * 2)
+        d.append("RIFF".data(using: .ascii)!); u32(36 + bytes); d.append("WAVE".data(using: .ascii)!)
+        d.append("fmt ".data(using: .ascii)!); u32(16); u16(1); u16(1); u32(16000); u32(32000); u16(2); u16(16)
+        d.append("data".data(using: .ascii)!); u32(bytes)
+        samples.withUnsafeBufferPointer { d.append(Data(buffer: $0)) }
+        try? d.write(to: url)
+    }
+
+    static func transcriptText(_ lines: [HderLine]) -> String {
+        lines.map { "[\(clock($0.at))] (\($0.lang)) \($0.text)" }.joined(separator: "\n")
+    }
+    static func clock(_ s: Double) -> String { String(format: "%02d:%02d", Int(s) / 60, Int(s) % 60) }
+
+    // MARK: summary by Claude (his own Claude Code login, no tools, nothing saved as a session)
+    static var claude: String? {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let stable = home + "/.local/bin/claude"
+        if FileManager.default.isExecutableFile(atPath: stable) { return stable }
+        let roots = [home + "/.antigravity-ide/extensions", home + "/.vscode/extensions"]
+        let found = roots.flatMap { r in ((try? FileManager.default.contentsOfDirectory(atPath: r)) ?? [])
+            .filter { $0.hasPrefix("anthropic.claude-code-") }.map { r + "/" + $0 + "/resources/native-binary/claude" } }
+        return found.filter { FileManager.default.isExecutableFile(atPath: $0) }.sorted().last
+    }
+
+    static let prompt = """
+    Tu reçois la transcription automatique d'un enregistrement (réunion, appel ou notes à voix haute). \
+    On y parle darija marocaine (écrite en arabe ou en lettres latines), français, anglais et arabe, souvent mélangés. \
+    La transcription a des erreurs : devine le sens, ne recopie pas les erreurs. N'invente rien qui n'a pas été dit. \
+    Réponds en français simple et court. \
+    « titre » : 3 à 6 mots. « resume » : l'essentiel en 3 à 6 phrases. \
+    « actions » : chaque chose à faire, avec qui la fait et quand si c'est dit. \
+    « questions » : 3 à 6 questions utiles à poser ensuite (ce qui reste flou, ce qu'il faut vérifier, ce qu'il faut décider). \
+    « langues » : les langues entendues.
+    """
+    static let schema = #"{"type":"object","properties":{"titre":{"type":"string"},"resume":{"type":"string"},"actions":{"type":"array","items":{"type":"object","properties":{"quoi":{"type":"string"},"qui":{"type":"string"},"quand":{"type":"string"}},"required":["quoi"]}},"questions":{"type":"array","items":{"type":"string"}},"langues":{"type":"array","items":{"type":"string"}}},"required":["titre","resume","actions","questions"]}"#
+
+    static func arguments() -> [String] {
+        ["-p", "--model", "sonnet", "--tools", "", "--setting-sources", "project", "--strict-mcp-config",
+         "--no-session-persistence", "--disable-slash-commands", "--output-format", "json",
+         "--json-schema", schema, "--system-prompt", prompt]
+    }
+
+    /// The note out of Claude's answer: its structured output, else JSON in its text, else nil.
+    static func parse(_ data: Data) -> HderNote? {
+        let dec = JSONDecoder()
+        if let n = try? dec.decode(HderNote.self, from: data) { return n }
+        guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        for key in ["structured_output", "structuredOutput", "output"] {
+            if let s = o[key], let d = try? JSONSerialization.data(withJSONObject: s), let n = try? dec.decode(HderNote.self, from: d) { return n }
+        }
+        if let text = o["result"] as? String {
+            let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let a = t.firstIndex(of: "{"), let b = t.lastIndex(of: "}"), let n = try? dec.decode(HderNote.self, from: Data(t[a...b].utf8)) { return n }
+        }
+        return nil
+    }
+
+    /// Runs Claude on a transcript, in the recording's folder; nil with the reason when it fails.
+    static func summarize(_ transcript: String, in dir: URL) -> (HderNote?, String) {
+        guard let bin = claude else { return (nil, "Claude Code ma l9itouch f had l-Mac.") }
+        let p = Process(), out = Pipe(), err = Pipe(), inp = Pipe()
+        p.executableURL = URL(fileURLWithPath: bin)
+        p.arguments = arguments()
+        p.currentDirectoryURL = dir
+        p.standardInput = inp; p.standardOutput = out; p.standardError = err
+        do { try p.run() } catch { return (nil, "Claude ma bghach ybda: \(error.localizedDescription)") }
+        inp.fileHandleForWriting.write(Data(transcript.utf8)); try? inp.fileHandleForWriting.close()
+        let killer = DispatchWorkItem { if p.isRunning { p.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 240, execute: killer)
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        p.waitUntilExit(); killer.cancel()
+        try? data.write(to: dir.appendingPathComponent("claude-raw.json"))
+        if let n = parse(data) { return (n, "") }
+        let raw = String(decoding: data, as: UTF8.self)
+        return (nil, "Claude jawb b chi 7aja ma fhemtha (exit \(p.terminationStatus)). \(errText.prefix(300))\(raw.prefix(300))")
+    }
+
+    // MARK: past recordings
+    static func folders() -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.hasDirectoryPath }.sorted { $0.lastPathComponent > $1.lastPathComponent }
+    }
+    static func lines(in dir: URL) -> [HderLine] {
+        (try? JSONDecoder().decode([HderLine].self, from: Data(contentsOf: dir.appendingPathComponent("lines.json")))) ?? []
+    }
+    static func note(in dir: URL) -> HderNote? {
+        try? JSONDecoder().decode(HderNote.self, from: Data(contentsOf: dir.appendingPathComponent("note.json")))
+    }
+    static func save(_ note: HderNote, lines: [HderLine], in dir: URL) {
+        if let d = try? JSONEncoder().encode(note) { try? d.write(to: dir.appendingPathComponent("note.json")) }
+        var md = "# \(note.titre)\n\n## Résumé\n\(note.resume)\n\n## Actions\n"
+        md += note.actions.map { "- [ ] \($0.quoi)" + ($0.qui.map { " — \($0)" } ?? "") + ($0.quand.map { " (\($0))" } ?? "") }.joined(separator: "\n")
+        md += "\n\n## Questions à poser\n" + note.questions.map { "- \($0)" }.joined(separator: "\n")
+        md += "\n\n## Transcription\n" + transcriptText(lines) + "\n"
+        try? md.write(to: dir.appendingPathComponent("note.md"), atomically: true, encoding: .utf8)
+    }
+}
+
+/// The mic, cut at pauses, each piece written down as soon as it ends.
+@MainActor
+final class HderRecorder: ObservableObject {
+    enum Phase: Equatable { case idle, asking, recording, writing, summarizing, done, failed(String) }
+    @Published var phase: Phase = .idle
+    @Published var lines: [HderLine] = []
+    @Published var level: Float = 0
+    @Published var started: Date?
+    @Published var dir: URL?
+    @Published var note: HderNote?
+    /// Called when the note is ready (the app opens the notes window).
+    var onNote: ((URL) -> Void)?
+
+    private let engine = AVAudioEngine()
+    private let audio = DispatchQueue(label: "hder.audio")
+    private let work = DispatchQueue(label: "hder.whisper")   // one piece at a time, in order
+    // audio-queue state
+    nonisolated(unsafe) private var piece: [Int16] = []
+    nonisolated(unsafe) private var voiced = 0          // samples above the voice level in this piece
+    nonisolated(unsafe) private var quiet = 0           // samples of silence at the end of the piece
+    nonisolated(unsafe) private var pieceStart = 0      // sample index where the piece began
+    nonisolated(unsafe) private var total = 0
+    nonisolated(unsafe) private var count = 0
+    nonisolated(unsafe) private var floor: Float = 0.004
+    nonisolated(unsafe) private var lastLevel = Date.distantPast
+    nonisolated(unsafe) private var converter: AVAudioConverter?
+    nonisolated(unsafe) private var folder: URL?
+    /// The lines as the whisper queue wrote them (touched on that queue only).
+    nonisolated(unsafe) private var written: [HderLine] = []
+
+    var recording: Bool { phase == .recording }
+
+    func toggle() { recording ? stop() : start() }
+
+    func start() {
+        guard phase != .recording, phase != .writing, phase != .summarizing else { return }
+        guard FileManager.default.isExecutableFile(atPath: Hder.whisper), FileManager.default.fileExists(atPath: Hder.model) else {
+            phase = .failed("whisper wla l-modèle ma kaynch f had l-Mac."); return
+        }
+        phase = .asking
+        AVCaptureDevice.requestAccess(for: .audio) { ok in
+            Task { @MainActor in
+                if ok { self.begin() }
+                else { self.phase = .failed("L-micro msdoud: Réglages Système → Confidentialité → Micro → Island.") }
+            }
+        }
+    }
+
+    private func begin() {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd-HHmm"
+        let d = Hder.root.appendingPathComponent(f.string(from: Date()))
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        try? Data().write(to: Hder.marker)
+        lines = []; note = nil; dir = d; folder = d
+        piece = []; voiced = 0; quiet = 0; pieceStart = 0; total = 0; count = 0; written = []
+
+        let input = engine.inputNode
+        let inFormat = input.outputFormat(forBus: 0)
+        guard inFormat.sampleRate > 0, let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false) else {
+            phase = .failed("Ma l9itch l-micro."); return
+        }
+        converter = AVAudioConverter(from: inFormat, to: target)
+        input.installTap(onBus: 0, bufferSize: 4096, format: inFormat) { [weak self] buf, _ in
+            guard let self else { return }
+            self.audio.async { self.take(buf, target) }
+        }
+        do { try engine.start() } catch {
+            input.removeTap(onBus: 0); try? FileManager.default.removeItem(at: Hder.marker)
+            phase = .failed("L-micro ma bghach ybda: \(error.localizedDescription)"); return
+        }
+        started = Date(); phase = .recording
+        Store.log("hder start \(d.lastPathComponent) input \(Int(inFormat.sampleRate)) Hz")
+    }
+
+    func stop() {
+        guard phase == .recording else { return }
+        engine.inputNode.removeTap(onBus: 0); engine.stop()
+        phase = .writing
+        audio.async {
+            self.cut(final: true)
+            // after every piece queued before it: the full transcript
+            self.work.async { let l = self.written; Task { @MainActor in self.lines = l; self.finish() } }
+        }
+        Store.log("hder stop after \(Int(Date().timeIntervalSince(started ?? Date()))) s")
+    }
+
+    /// Writes the last pieces, then asks Claude.
+    private func finish() {
+        try? FileManager.default.removeItem(at: Hder.marker)
+        guard let d = dir else { phase = .idle; return }
+        if lines.isEmpty { phase = .failed("Ma tsme3 7ta klam f had t-tsjjil."); return }
+        phase = .summarizing
+        let text = Hder.transcriptText(lines), l = lines
+        Task.detached {
+            let (n, why) = Hder.summarize(text, in: d)
+            await MainActor.run {
+                if let n { self.note = n; Hder.save(n, lines: l, in: d); self.phase = .done; Store.log("hder note \(n.titre)"); self.onNote?(d) }
+                else { self.phase = .failed(why); Store.log("hder summary failed: \(why.prefix(200))") }
+            }
+        }
+    }
+
+    /// Redo the summary of a recording (after a failure, or later).
+    func summarizeAgain(_ d: URL) {
+        let l = Hder.lines(in: d)
+        guard !l.isEmpty else { return }
+        dir = d; lines = l; phase = .summarizing
+        Task.detached {
+            let (n, why) = Hder.summarize(Hder.transcriptText(l), in: d)
+            await MainActor.run {
+                if let n { self.note = n; Hder.save(n, lines: l, in: d); self.phase = .done; self.onNote?(d) } else { self.phase = .failed(why) }
+            }
+        }
+    }
+
+    /// The same cutting and writing on a sound file, without the mic: `Island --transcribe <file>`
+    /// (tests, and redoing a recording with another model later).
+    nonisolated func run(file: URL, into d: URL) -> [HderLine] {
+        guard let f = try? AVAudioFile(forReading: file),
+              let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false) else { return [] }
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        folder = d; piece = []; voiced = 0; quiet = 0; pieceStart = 0; total = 0; count = 0; written = []
+        converter = AVAudioConverter(from: f.processingFormat, to: target)
+        while let buf = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: 4096), (try? f.read(into: buf)) != nil, buf.frameLength > 0 {
+            take(buf, target)
+        }
+        cut(final: true)
+        work.sync {}
+        return written
+    }
+
+    // MARK: audio queue
+    nonisolated private func take(_ buf: AVAudioPCMBuffer, _ target: AVAudioFormat) {
+        guard let converter else { return }
+        let ratio = 16000 / buf.format.sampleRate
+        guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: AVAudioFrameCount(Double(buf.frameLength) * ratio) + 32) else { return }
+        var given = false
+        converter.convert(to: out, error: nil) { _, status in
+            if given { status.pointee = .noDataNow; return nil }
+            given = true; status.pointee = .haveData; return buf
+        }
+        guard let ch = out.floatChannelData?[0] else { return }
+        let n = Int(out.frameLength)
+        // loudness in 20 ms frames: voice when well above the room's own noise
+        var i = 0, peak: Float = 0
+        while i < n {
+            let m = min(320, n - i)
+            var s: Float = 0
+            for k in i..<(i + m) { s += ch[k] * ch[k] }
+            let rms = (s / Float(m)).squareRoot()
+            peak = max(peak, rms)
+            floor = rms < floor ? rms : floor * 0.999 + rms * 0.001
+            if rms > max(0.012, floor * 3) { voiced += m; quiet = 0 } else { quiet += m }
+            i += m
+        }
+        for k in 0..<n { piece.append(Int16(max(-1, min(1, ch[k])) * 32767)) }
+        total += n
+        if Date().timeIntervalSince(lastLevel) > 0.2 {
+            lastLevel = Date()
+            let l = min(1, peak * 8)
+            Task { @MainActor in self.level = l }
+        }
+        // cut at a pause once the piece has 4 s, or at 20 s whatever happens
+        if (piece.count >= 16000 * 4 && quiet >= 16000 * 6 / 10) || piece.count >= 16000 * 20 { cut(final: false) }
+    }
+
+    nonisolated private func cut(final: Bool) {
+        guard let folder else { return }
+        let samples = piece, hadVoice = voiced >= 16000 * 3 / 10, at = Double(pieceStart) / 16000
+        piece = []; voiced = 0; quiet = 0; pieceStart = total
+        guard hadVoice, samples.count >= 16000 else { return }
+        count += 1
+        let n = count
+        let url = folder.appendingPathComponent(String(format: "piece-%03d.wav", n))
+        Hder.writeWAV(samples, to: url)
+        work.async {
+            guard let (text, lang) = Hder.transcribe(url) else { return }
+            self.written.append(HderLine(id: n, at: at, lang: lang, text: text))
+            let l = self.written
+            // on disk at once: a crash or a restart keeps what was said
+            if let d = try? JSONEncoder().encode(l) { try? d.write(to: folder.appendingPathComponent("lines.json")) }
+            try? Hder.transcriptText(l).write(to: folder.appendingPathComponent("transcript.txt"), atomically: true, encoding: .utf8)
+            Task { @MainActor in self.lines = l }
+        }
+    }
+}

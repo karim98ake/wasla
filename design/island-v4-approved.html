@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Island · 7rf limn · v3</title>
+<style>
+  :root{--g:#30D158;--a:#FF9F0A;--o:#E8612C;--b:#0A84FF;--y:#FFD60A;--r:#FF453A;--t2:#8E8E93}
+  *{box-sizing:border-box;margin:0}
+  body{background:#e9e9eb;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;padding:28px 32px 80px;-webkit-font-smoothing:antialiased;background-image:radial-gradient(#cfcfd3 1px,transparent 1px);background-size:14px 14px}
+  h1{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .sub{color:#6e6e73;font-size:13px;margin-top:4px;max-width:95ch}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+  .cap{padding:10px 2px 0;font-size:13px;line-height:1.35}.cap b{font-weight:600}.cap span{color:#6e6e73}
+  .scr{position:relative;height:560px;border-radius:0 34px 0 0;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 0 0 6px #d8d8dc;margin-right:6px;background:#173040 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .02' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .15  0 0 0 0 .55  0 0 0 0 .66  0 0 0 1.6 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23173040'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") center/cover}
+  .mb{height:30px;display:flex;align-items:center;justify-content:flex-end;padding:0 22px;color:#fff;font-size:13px;font-weight:500;background:rgba(0,0,0,.12)}
+  /* the tab: fixed liquid fillets top and bottom, a black body whose height follows what is inside */
+  .tab{position:absolute;right:0;top:86px;width:58px;background:#000;color:#fff;border-radius:0;transition:height .5s cubic-bezier(.2,.9,.25,1.08)}
+  .tab::before,.tab::after{content:"";position:absolute;right:0;width:58px;height:30px;background:no-repeat center/100% 100%}
+  .tab::before{bottom:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 30'%3E%3Cpath d='M58 0C58 18 0 12 0 30H58Z'/%3E%3C/svg%3E")}
+  .tab::after{top:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 30'%3E%3Cpath d='M58 30C58 12 0 18 0 0H58Z'/%3E%3C/svg%3E")}
+  .in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0}
+  .it{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+  .it[hidden],.sep[hidden]{display:none}
+  .ring{width:34px;height:34px;position:relative;border-radius:50%}
+  .ring>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .ic{position:absolute;inset:0;display:grid;place-items:center}.ic svg{width:15px;height:15px}
+  .ses{display:flex;flex-direction:column;gap:6px;align-items:center}
+  .s{width:30px;height:22px;border-radius:7px;background:#1c1c1e;display:grid;place-items:center;font-size:10.5px;font-weight:700;position:relative;transition:.3s}
+  .s::after{content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 2px #000}
+  .s.a::after{background:var(--a)}
+  .sep{width:22px;height:1px;background:#2c2c2e}
+  .bub{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%);background:#000;color:#fff;border-radius:16px;padding:12px 14px;width:240px;font-weight:500;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:2;text-align:left}
+  .bub::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:0;border-left:9px solid #000}
+  .bub h4{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .bub p{font-size:12.5px;line-height:1.4;font-weight:400}
+  .r{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-top:6px}.r b{color:#fff;font-weight:500}
+  .bar{height:5px;border-radius:5px;background:#2c2c2e;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
+  .row{display:flex;align-items:center;gap:8px;height:30px;font-size:12px}.row .n{font-weight:600;width:38px}.row .w{flex:1;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--g);flex:none}
+  .chips{display:flex;gap:6px;margin-top:10px}
+  .chip{font-size:11px;font-weight:600;border-radius:999px;padding:4px 9px;background:#1c1c1e;color:#fff;white-space:nowrap}.chip.a{background:var(--a);color:#000}.chip.w{background:#fff;color:#000}
+  .label{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  .aya{direction:rtl;text-align:right;font-family:"Geeza Pro","SF Arabic",serif;font-size:22px;line-height:1.7}
+  .wave{display:flex;gap:2px;align-items:center;height:18px}.wave i{width:3px;border-radius:2px;background:var(--g);animation:w 1s ease-in-out infinite alternate}
+  .wave i:nth-child(2){animation-delay:-.3s}.wave i:nth-child(3){animation-delay:-.6s}.wave i:nth-child(4){animation-delay:-.15s}.wave i:nth-child(5){animation-delay:-.45s}
+  @keyframes w{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
+  .live .bub{opacity:0;pointer-events:none;transform:translate(8px,-50%);transition:.22s cubic-bezier(.2,.9,.25,1.1)}
+  .live .it:hover .bub{opacity:1;transform:translate(0,-50%)}
+  .live .it{cursor:pointer}
+  .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .picks label{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:#fff;font-size:12.5px;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+  .picks input{accent-color:#000}
+</style>
+</head>
+<body>
+  <h1>Island f l-7rf limn · katkber w katsghar 3la 7sab chnou bghiti fiha</h1>
+  <p class="sub">Maquettes v3. F « 1 », 7iyed wla zid chi 7aja men les boutons li ta7t l-écran: l-island kat-tbeddel tolha b7dha. Douz b souris 3la kol icône bach tchouf l-bulle. Les chiffres ghir exemples.</p>
+  <div class="grid" id="g"></div>
+
+<script>
+const IC = {
+  claude:'<svg viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></g></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="#fff"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5.5c2.7-1 5.3-1 8 .8 2.7-1.8 5.3-1.8 8-.8V19c-2.7-1-5.3-1-8 .8-2.7-1.8-5.3-1.8-8-.8ZM12 6.3v13.5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15ZM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+const ring = (pct, col, ic, extra='') => `<div class="ring" style="${extra}"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" stroke="#2c2c2e" stroke-width="3.5" fill="none"/><circle cx="17" cy="17" r="14" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="${pct*0.88} 88"/></svg><div class="ic">${ic}</div></div>`;
+const wave = '<span class="wave"><i style="height:7px"></i><i style="height:15px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:8px"></i></span>';
+
+/* every block the island can hold, with its default bubble (shown on hover) */
+const BLOCKS = {
+  claude: { name:'Limit Claude', el:()=>ring(73,'var(--o)',IC.claude)+'73%',
+    bub:`<h4>${IC.claude.replace('<svg','<svg width="14" height="14"')}Claude · limit</h4><div class="r"><span>Session</span><span>Reset f 51 min</span></div><div class="bar"><i style="width:73%;background:var(--o)"></i></div><div class="r"><b>73 % mst3mel</b></div><div class="r" style="margin-top:10px"><span>Semaine</span><span>Reset jeudi 00:00</span></div><div class="bar"><i style="width:7%;background:var(--g)"></i></div><div class="r"><b>7 % mst3mel</b></div>` },
+  sessions: { name:'Sessions', el:(o)=>`<div class="ses"><span class="s">ST</span><span class="s a" ${o.py||''}>PY</span><span class="s" ${o.kt||''}>${o.ktTxt||'KT'}</span></div>`,
+    bub:`<h4>Sessions Claude · 3</h4><div class="row"><span class="dot"></span><span class="n">store</span><span class="w">7ayed Compare mn footer</span><span style="color:var(--t2)">14 min</span></div><div class="row"><span class="dot" style="background:var(--a)"></span><span class="n">pay</span><span class="w">Wach n7ayed l-route ?</span><span class="chip a">Jaweb</span></div><div class="row"><span class="dot"></span><span class="n">kits</span><span class="w">bookmarks : dossiers</span><span style="color:var(--t2)">3 min</span></div>`, wide:270 },
+  salat: { name:'Salat', el:(o)=>ring(o.full?100:92,'var(--g)',IC.moon)+(o.full?'':'12m'),
+    bub:`<h4>Dohr f 12 min · 13:20</h4><div class="r"><span>Fajr</span><b>06:49</b></div><div class="r"><span>3asr</span><b>15:55</b></div><div class="r"><span>Maghrib</span><b>18:16</b></div><div class="r"><span>3icha</span><b>19:39</b></div>` },
+  quran: { name:'Quran', el:()=>ring(23,'var(--y)',IC.book)+'23%',
+    bub:`<h4>Aya · Ach-Char7 6</h4><p class="aya">إِنَّ مَعَ الْعُسْرِ يُسْرًا</p><div class="r"><span>Khatma</span><b>23 %</b></div><div class="bar"><i style="width:23%;background:var(--y)"></i></div><div class="chips"><span class="chip w">9rit-ha</span><span class="chip">Mn b3d</span></div>`, wide:260 },
+  rappels: { name:'Rappels', el:()=>`<div class="ring"><div class="ic">${IC.bell}</div></div>15:00`,
+    bub:`<h4>Rappels</h4><div class="row"><span class="dot" style="background:var(--b)"></span><span class="n">15:00</span><span class="w">Meeting Badr · ads app</span></div><div class="row"><span class="dot" style="background:var(--b)"></span><span class="n">18:30</span><span class="w">Sift l-facture</span></div>` },
+  hder: { name:'Hder', el:(o)=>`<div class="ring" style="background:${o.on?'var(--g)':'#fff'}"><div class="ic">${IC.mic}</div></div>${o.on?'':'Hder'}`,
+    bub:`<h4>Ched w hder</h4><p style="color:var(--t2)">Wla touche ⌥ Espace</p>`, wide:200 },
+};
+const ORDER = ['claude','sessions','salat','quran','rappels','hder'];
+const SEP_AFTER = { claude:1, sessions:1 };
+
+function rail(opts = {}) {
+  const show = opts.show || ORDER, st = opts.st || {};
+  let h = '';
+  if (opts.rec) h += `<div class="it">${ring(100,'var(--r)','<span style="width:11px;height:11px;border-radius:3px;background:#fff;display:block"></span>','background:var(--r)')}<span style="color:var(--r)">23:14</span>${opts.rec}</div><div class="sep"></div>`;
+  ORDER.forEach(k => {
+    const b = BLOCKS[k], on = show.includes(k);
+    const bub = (opts.bub && opts.bub[k]) ?? (opts.live ? `<div class="bub" style="width:${b.wide||240}px">${b.bub}</div>` : '');
+    const lab = opts.label && opts.label[k] ? `<span class="label">${opts.label[k]}</span>` : '';
+    h += `<div class="it" data-k="${k}" ${on?'':'hidden'}>${b.el(st[k]||{})}${bub}${lab}</div>`;
+    if (SEP_AFTER[k]) h += `<div class="sep" data-after="${k}"></div>`;
+  });
+  return `<div class="tab"><div class="in">${h}</div></div>`;
+}
+function frame(n, title, text, body, extra='') {
+  return `<div><div class="scr ${n===1?'live':''}"><div class="mb">${n===1?'Mer. 10 déc. ':''}13:08</div>${body}</div>${extra}<div class="cap"><b>${n} · ${title}.</b> <span>${text}</span></div></div>`;
+}
+const G = document.getElementById('g');
+const bub = (w, inner) => `<div class="bub" style="width:${w}px">${inner}</div>`;
+G.innerHTML = [
+  frame(1,'Jerreb','Khtar ach bghiti yban: l-island kat-twal wla katsghar b7dha. Douz 3la kol icône.', rail({live:true}),
+    `<div class="picks">${ORDER.map(k=>`<label><input type="checkbox" checked data-k="${k}">${BLOCKS[k].name}</label>`).join('')}</div>`),
+  frame(2,'Sghira','Ila bghiti ghir limit d Claude w salat: l-island kat-wlli 9sira.', rail({show:['claude','salat']})),
+  frame(3,'Session kaytsnnak','Sout khfif, l-icône kat-ched loun, w l-bulle b s2al. Tjaweb mn temma.',
+    rail({st:{sessions:{py:'style="outline:2px solid var(--a);outline-offset:3px"'}}, bub:{sessions:bub(250,'<h4><span class="dot" style="background:var(--a)"></span>pay kaytsnnak</h4><p>« Wach n7ayed l-ancienne route /v1/pay ? »</p><div class="chips"><span class="chip a">Ah</span><span class="chip">La</span><span class="chip">7el session</span></div>')}})),
+  frame(4,'Session salat','Kelma kat-ban 7da l-island b7al « SILENT », 5 secondes w kat-mchi.',
+    rail({st:{sessions:{kt:'style="background:var(--g);color:#000"', ktTxt:'✓'}}, label:{sessions:'KITS SALA'}})),
+  frame(5,'Adhan','F we9to, b sout dyal l-adhan. Tsekto b click.',
+    rail({st:{salat:{full:1}}, bub:{salat:bub(240,`<h4>${wave}Adhan · Dohr 13:20</h4><p style="color:var(--t2)">Les sessions kaykmlou bou7dhom.</p><div class="chips"><span class="chip w">Sekket</span></div>`)}})),
+  frame(6,'Kathder','Katchouf chnou fhem, w l ina session ghaymchi.',
+    rail({st:{hder:{on:1}}, bub:{hder:bub(260,`<h4>${wave}Kantsenna…</h4><p style="color:#d1d1d6">« goul l store y-zid bouton export f page commandes »</p><div class="r" style="margin-top:8px"><span>Ghaymchi l</span><b>store ▾</b></div>`)}})),
+  frame(7,'Kansjel nass','Mli kayn meeting, katzad icône 7mra l-fou9. Mn b3d kat-wlli notes + brief l Claude.',
+    rail({show:['claude','sessions','salat'], rec:bub(250,'<h4><span class="dot" style="background:var(--r)"></span>Kansjel · meeting</h4><p style="color:var(--t2)">Mli tw9ef: kanktbo, kanrttbo (chkoun tleb ach, imta), w kan7tto f projet.</p><div class="r" style="margin-top:8px"><span>Projet</span><b>store ▾</b></div>')})),
+].join('');
+
+/* tab heights follow their content; in frame 1 the boxes add or remove blocks with a spring */
+function fit(tab){ const inn = tab.querySelector('.in'); tab.style.height = inn.scrollHeight + 'px'; }
+document.querySelectorAll('.tab').forEach(t => { fit(t); });
+const live = document.querySelector('.live .tab');
+document.querySelectorAll('.picks input').forEach(cb => cb.addEventListener('change', () => {
+  const it = live.querySelector(`.it[data-k="${cb.dataset.k}"]`); it.hidden = !cb.checked;
+  live.querySelectorAll('.sep').forEach(s => { s.hidden = live.querySelector(`.it[data-k="${s.dataset.after}"]`).hidden; });
+  fit(live);
+}));
+</script>
+</body>
+</html>
