@@ -51,6 +51,9 @@ final class Darija: @unchecked Sendable {
         }
     }
 
+    /// Stop it now (he turned it off).
+    func stop() { q.async { self.stopNow() } }
+
     /// Stop it once nobody has used it for 5 minutes.
     func release() {
         q.asyncAfter(deadline: .now() + 300) {

@@ -313,6 +313,16 @@ struct PaneView: View {
         HStack { Text(a).foregroundStyle(K.gray2); Spacer(); Text(b).foregroundStyle(strong ? .white : K.gray2) }
             .font(.system(size: 11).monospacedDigit()).padding(.top, 6)
     }
+    /// One macOS permission: what it is for, then a green tick or the click that asks for it.
+    func accessRow(_ icon: String, _ name: String, _ sub: String, ok: Bool, _ ask: String = "Autoriser", _ action: @escaping () -> Void) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).font(.system(size: 11)).foregroundStyle(K.gray2).frame(width: 16)
+            Text(name).font(.system(size: 12))
+            Text(sub).font(.system(size: 11)).foregroundStyle(K.gray2).lineLimit(1)
+            Spacer(minLength: 6)
+            if ok { Image(systemName: "checkmark.circle.fill").foregroundStyle(K.green) } else { button(ask, action) }
+        }.frame(height: 28)
+    }
     func button(_ s: String, filled: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(s).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).frame(height: 24)
@@ -526,18 +536,49 @@ struct PaneView: View {
                 title("Hder", "mic.fill")
                 Text("« Notes »: kankteb m3ak, w f l-akhir Claude y3tik résumé, actions w questions.\n« Dictée »: thder, w l-ktba katlsse9 fin kayn l-curseur (⌃⌥D).")
                     .foregroundStyle(K.gray2).fixedSize(horizontal: false, vertical: true)
-                Button { h.withSystem.toggle() } label: {
-                    HStack(spacing: 7) {
-                        Image(systemName: h.withSystem ? "checkmark.square.fill" : "square").foregroundStyle(h.withSystem ? K.amber : K.gray2)
-                        Text("7ta s-sout dyal l-PC (l-akhor f l-appel)").font(.system(size: 11))
-                    }.contentShape(Rectangle())
-                }.buttonStyle(.plain).padding(.top, 8)
                 HStack(spacing: 6) {
                     button("Notes", filled: true) { h.start(.notes) }
                     button("Dictée") { h.start(.dictee) }
                     Spacer()
                     if !Hder.folders().isEmpty || h.note != nil { button("Tsjilat") { m.openNotes?(nil) } }
                 }.padding(.top, 10)
+                // everything Hder needs from macOS, in one place: green when it is there, one click when not
+                Text("RÉGLAGES").font(.system(size: 10, weight: .semibold)).tracking(0.6).foregroundStyle(K.gray2).padding(.top, 14).padding(.bottom, 2)
+                let mic = Access.mic
+                accessRow("mic.fill", "Micro", "Notes w Dictée", ok: mic == .authorized, mic == .notDetermined ? "Autoriser" : "Réglages") { Access.askMic() }
+                accessRow("keyboard", "Dictée ⌃⌥D", "Accessibilité", ok: Access.keys) { Access.askKeys() }
+                HStack(spacing: 8) {
+                    Button { h.withSystem.toggle() } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: h.withSystem ? "checkmark.square.fill" : "square").font(.system(size: 12))
+                                .foregroundStyle(h.withSystem ? K.amber : K.gray2).frame(width: 16)
+                            Text("Sout dyal l-PC").font(.system(size: 12))
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).help("F Notes, tsjel 7ta l-akhor f l-appel")
+                    Text("Enregistrement d'écran").font(.system(size: 11)).foregroundStyle(K.gray2).lineLimit(1)
+                    Spacer(minLength: 6)
+                    if Access.screen { Image(systemName: "checkmark.circle.fill").foregroundStyle(K.green) }
+                    else { button("Autoriser") { Access.askScreen() } }
+                }.frame(height: 28)
+                let cal = m.agenda.status
+                accessRow("calendar", "Calendrier", "réunions → Notes", ok: m.agenda.allowed, cal == .notDetermined ? "Connecter" : "Réglages") {
+                    if cal == .notDetermined { m.agenda.ask() } else { Access.settings("Privacy_Calendars") }
+                }
+                HStack(spacing: 8) {
+                    Image(systemName: "character.bubble.fill").font(.system(size: 11)).foregroundStyle(K.gray2).frame(width: 16)
+                    Text("Darija").font(.system(size: 12))
+                    Text(!Darija.installed ? "mach msetba" : !Darija.wanted ? "ghir whisper" : Darija.shared.ready ? "chargé" : "kaytla3 m3a t-tsjil")
+                        .font(.system(size: 11)).foregroundStyle(K.gray2).lineLimit(1)
+                    Spacer(minLength: 6)
+                    if Darija.installed {
+                        button(Darija.wanted ? "On" : "Off", filled: Darija.wanted) {
+                            Darija.wanted.toggle()
+                            if !Darija.wanted { Darija.shared.stop() }
+                            Store.log("darija \(Darija.wanted ? "on" : "off")")
+                            m.objectWillChange.send()
+                        }
+                    }
+                }.frame(height: 28)
             }
         }
     }
