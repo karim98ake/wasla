@@ -15,7 +15,7 @@ enum Block: String, CaseIterable, Identifiable {
 
 /// What pops out to the left of the island on its own (a session that finished, the adhan…).
 struct Alert: Equatable {
-    enum Kind { case label, adhan, waiting, ayah, rappel, defis, tahfiz, adhkar, permission }
+    enum Kind { case label, adhan, waiting, ayah, rappel, defis, tahfiz, adhkar, permission, notice, meeting }
     var kind: Kind
     var block: Block
     var text: String
@@ -29,7 +29,7 @@ struct Alert: Equatable {
     /// A lower one never replaces a higher one: adhan > a session waiting > done/limit > Quran, adhkar,
     /// défis > tahfiz.
     /// Reading the adhkar (he opened it) gives way only to the adhan and a session that waits for him.
-    var prio: Int { switch kind { case .adhan: 6; case .waiting, .adhkar, .permission: 5; case .label: 4; case .ayah, .rappel, .defis: 3; case .tahfiz: 1 } }
+    var prio: Int { switch kind { case .adhan: 6; case .waiting, .adhkar, .permission: 5; case .label, .notice, .meeting: 4; case .ayah, .rappel, .defis: 3; case .tahfiz: 1 } }
 }
 
 /// What the island's bulge shows: a block he points at, or an alert.
@@ -74,6 +74,9 @@ final class Model: ObservableObject {
     var openBoard: (() -> Void)?
     /// « Hder »: the mic and its notes.
     let hder = HderRecorder()
+    /// Meetings from the Mac's Calendar.
+    let agenda = Agenda()
+    private var meetingsTold: Set<String> = []
     /// Opens the notes window on a recording (set by the app delegate).
     var openNotes: ((URL?) -> Void)?
 
@@ -191,7 +194,24 @@ final class Model: ObservableObject {
                    for: (Sound.duration(kind) ?? 180) + 3, sound: kind)
             lastSoft = now   // no reminder right after the adhan
         }
+        meetingAlerts()
         rappels()
+    }
+
+    // MARK: meetings: 10 minutes before, and when it starts
+    private func meetingAlerts() {
+        if Calendar.current.component(.second, from: now) < 10 { agenda.refresh() }   // once a minute
+        for mt in agenda.meetings {
+            let left = mt.start.timeIntervalSince(now)
+            let key: String? = left > 0 && left <= 600 ? "\(mt.id)-10" : (left <= 0 && left > -120 ? "\(mt.id)-0" : nil)
+            guard let key, !meetingsTold.contains(key) else { continue }
+            let soon = key.hasSuffix("-10")
+            if notify(Alert(kind: .meeting, block: .rappels, text: soon ? "Réunion f \(Int((left / 60).rounded(.up))) d9i9a" : "Réunion bdat",
+                            detail: "\(Self.clock(mt.start)) · \(mt.title)", rappel: mt.link?.absoluteString), for: soon ? 60 : 90, sound: .waiting) {
+                meetingsTold.insert(key)
+            }
+            return
+        }
     }
 
     // MARK: reminders (Rappels.swift): one at a time, the first one due

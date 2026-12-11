@@ -43,7 +43,7 @@ if CommandLine.arguments.dropFirst().first == "--transcribe", CommandLine.argume
     MainActor.assumeIsolated {
         let out = a.count > 3 ? URL(fileURLWithPath: a[3]) : FileManager.default.temporaryDirectory.appendingPathComponent("hder-test")
         let t0 = Date()
-        for l in HderRecorder().run(file: URL(fileURLWithPath: a[2]), into: out) { print("[\(Hder.clock(l.at))] (\(l.lang)) \(l.text)") }
+        for l in HderRecorder.run(file: URL(fileURLWithPath: a[2]), into: out) { print("[\(Hder.clock(l.at))] (\(l.lang)) \(l.text)") }
         print(String(format: "— %.1f s, pieces in %@", Date().timeIntervalSince(t0), out.path))
     }
     exit(0)
@@ -149,8 +149,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.openBoard = { [weak self] in self?.showBoard() }
         model.openNotes = { [weak self] d in self?.showNotes(d) }
         model.hder.onNote = { [weak self] d in self?.showNotes(d) }
-        // the recorder's changes redraw the island too
+        model.hder.onDictee = { [weak self] text in
+            guard let self else { return }
+            if Paste.type(text) { self.model.show(Alert(kind: .label, block: .hder, text: "TLSSE9 ✓"), for: 2) }
+            else { self.model.show(Alert(kind: .notice, block: .hder, text: "Copié · dir ⌘V", detail: "Bach ylsse9 bou7do f l-blasa dyal l-curseur, 3ti l-Island l-Accessibilité.", ask: "ax"), for: 20) }
+            Store.log("dictee \(text.count) chars typed=\(Paste.trusted)")
+        }
+        model.hder.onWarning = { [weak self] w in self?.model.show(Alert(kind: .notice, block: .hder, text: "Hder", detail: w, ask: "screen"), for: 12) }
+        HotKey.install()
+        HotKey.action = { [weak self] in self?.model.hder.toggleDictee() }
+        // the recorder's and the calendar's changes redraw the island too
         model.hder.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.model.objectWillChange.send() }.store(in: &bag)
+        model.agenda.objectWillChange.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.model.objectWillChange.send() }.store(in: &bag)
         NSApp.mainMenu = Self.menu()
         if env["ISLAND_BOARD"] != nil { showBoard() }

@@ -13,6 +13,8 @@
     <!-- no Dock icon, no menu bar: the island is the whole app -->
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Island kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel w ybda « Hder » m3aha.</string>
+    <key>NSCalendarsUsageDescription</key><string>Island kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel.</string>
     <key>NSMicrophoneUsageDescription</key><string>Island kat-sme3 lik mli katclicki « Hder » bach tfhem chnou bghiti.</string>
 </dict>
 </plist>

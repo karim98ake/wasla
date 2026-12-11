@@ -144,8 +144,9 @@ struct IslandView: View {
                 }
                 Divider()
                 Button { m.answerFromIsland.toggle() } label: { Label("Jaweb Claude mn l-Island", systemImage: m.answerFromIsland ? "checkmark" : "") }
-                Button(m.hder.recording ? "Wa9ef tsjjil (Hder)" : "Bda tsjjil (Hder)") { m.hder.toggle() }
-                Button("Notes (Hder)") { m.openNotes?(nil) }
+                Button(m.hder.recording ? "Wa9ef tsjjil (Hder)" : "Notes (Hder)") { m.hder.toggle() }
+                Button("Dictée → curseur (⌃⌥D)") { m.hder.toggleDictee() }
+                Button("Tsjilat (Hder)") { m.openNotes?(nil) }
                 Button("Board des tâches") { m.openBoard?() }
                 Button("Adhkar s-sbah") { m.openAdhkar(sabah: true) }
                 Button("Adhkar l-3chiya") { m.openAdhkar(sabah: false) }
@@ -409,6 +410,28 @@ struct PaneView: View {
                     else { Text(st == "Mazal" ? Model.clock(r.start) : st).font(.system(size: 11).monospacedDigit()).foregroundStyle(K.gray2) }
                 }.frame(height: 28)
             }
+            // meetings from the Calendar
+            if m.agenda.allowed {
+                ForEach(m.agenda.meetings.prefix(4)) { mt in
+                    HStack(spacing: 8) {
+                        Image(systemName: "person.2.fill").foregroundStyle(mt.start <= m.now ? K.amber : K.gray2).font(.system(size: 10))
+                        Text(mt.title).lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(Calendar.current.isDateInToday(mt.start) ? Model.clock(mt.start) : "ghedda " + Model.clock(mt.start))
+                            .font(.system(size: 11).monospacedDigit()).foregroundStyle(K.gray2).fixedSize()
+                    }.frame(height: 26)
+                }
+                if m.agenda.meetings.isEmpty { line("Réunions", "walou l-youm w ghedda") }
+            } else {
+                HStack {
+                    Text("Réunions").foregroundStyle(K.gray2)
+                    Spacer()
+                    button(m.agenda.status == .notDetermined ? "Connecter le calendrier" : "Réglages") {
+                        if m.agenda.status == .notDetermined { m.agenda.ask() }
+                        else { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!) }
+                    }
+                }.padding(.top, 6)
+            }
             let (qd, qn) = m.quranHours
             line("Quran", "\(qd) / \(qn) sa3at", strong: true)
             Text("Kol sa3a page, w kelma zwina kol jouj sa3at.").font(.system(size: 11)).foregroundStyle(K.gray2).padding(.top, 8)
@@ -459,7 +482,8 @@ struct PaneView: View {
             case .recording:
                 HStack(spacing: 7) {
                     Image(systemName: "record.circle.fill").foregroundStyle(K.red)
-                    Text("Kansjjel").font(.system(size: 13, weight: .semibold))
+                    Text(h.mode == .dictee ? "Dictée" : "Notes").font(.system(size: 13, weight: .semibold))
+                    if h.systemOn { Text("+ PC").font(.system(size: 10, weight: .semibold)).foregroundStyle(K.amber) }
                     if still { Text("00:00") } else {
                         TimelineView(.periodic(from: .now, by: 1)) { ctx in
                             Text(Hder.clock(ctx.date.timeIntervalSince(h.started ?? ctx.date))).font(.system(size: 13).monospacedDigit()).foregroundStyle(K.gray2)
@@ -479,9 +503,9 @@ struct PaneView: View {
                     VStack(alignment: .leading, spacing: 6) { ForEach(h.lines.suffix(5)) { TranscriptLine(line: $0, size: 12) } }.padding(.top, 10)
                 }
                 HStack(spacing: 6) {
-                    button("Wa9ef", filled: true) { h.stop() }
+                    button(h.mode == .dictee ? "Wa9ef w lsse9" : "Wa9ef", filled: true) { h.stop() }
                     Spacer()
-                    Text("Ghir l-micro dyal l-Mac").font(.system(size: 10)).foregroundStyle(K.gray2)
+                    Text(h.mode == .dictee ? "⌃⌥D 7ta hiya katw9ef" : (h.systemOn ? "Micro + sout dyal l-PC" : "Ghir l-micro")).font(.system(size: 10)).foregroundStyle(K.gray2)
                 }.padding(.top, 10)
             case .asking:
                 title("Hder", "mic.fill"); Text("Kantsnna permission dyal l-micro (clicki « Autoriser »).").foregroundStyle(K.gray2)
@@ -500,11 +524,19 @@ struct PaneView: View {
                 }.padding(.top, 10)
             default:
                 title("Hder", "mic.fill")
-                Text("Clicki « Bda » w hder b Darija, Français, English wla l-3arbiya. Kankteb m3ak, w f l-akhir Claude y3tik résumé, actions w questions.")
+                Text("« Notes »: kankteb m3ak, w f l-akhir Claude y3tik résumé, actions w questions.\n« Dictée »: thder, w l-ktba katlsse9 fin kayn l-curseur (⌃⌥D).")
                     .foregroundStyle(K.gray2).fixedSize(horizontal: false, vertical: true)
+                Button { h.withSystem.toggle() } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: h.withSystem ? "checkmark.square.fill" : "square").foregroundStyle(h.withSystem ? K.amber : K.gray2)
+                        Text("7ta s-sout dyal l-PC (l-akhor f l-appel)").font(.system(size: 11))
+                    }.contentShape(Rectangle())
+                }.buttonStyle(.plain).padding(.top, 8)
                 HStack(spacing: 6) {
-                    button("Bda", filled: true) { h.start() }
-                    if !Hder.folders().isEmpty || h.note != nil { button("Notes") { m.openNotes?(nil) } }
+                    button("Notes", filled: true) { h.start(.notes) }
+                    button("Dictée") { h.start(.dictee) }
+                    Spacer()
+                    if !Hder.folders().isEmpty || h.note != nil { button("Tsjilat") { m.openNotes?(nil) } }
                 }.padding(.top, 10)
             }
         }
@@ -603,6 +635,29 @@ struct PaneView: View {
                 }.padding(.top, 10)
             }
             .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 14).frame(width: 360, alignment: .leading)
+        case .meeting:
+            VStack(alignment: .leading, spacing: 0) {
+                title(a.text, "person.2.fill", K.amber)
+                Text(a.detail).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    button("Bda Notes", filled: true) { m.dismissAlert(); m.hder.start(.notes) }
+                    if let s = a.rappel, let u = URL(string: s) { button("7el l-lien") { NSWorkspace.shared.open(u) } }
+                    button("Ok") { m.dismissAlert() }
+                }.padding(.top, 10)
+            }
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 14).frame(width: 300, alignment: .leading)
+        case .notice:
+            VStack(alignment: .leading, spacing: 0) {
+                title(a.text, a.ask == "ax" ? "doc.on.clipboard" : "info.circle.fill", K.blue)
+                Text(a.detail).foregroundStyle(K.gray2).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    if a.ask == "ax" { button("Autoriser", filled: true) { Paste.askTrust(); m.dismissAlert() } }
+                    if a.ask == "screen" { button("Réglages", filled: true) {
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!); m.dismissAlert() } }
+                    button("Ok") { m.dismissAlert() }
+                }.padding(.top, 10)
+            }
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 14).frame(width: 300, alignment: .leading)
         case .tahfiz:
             Text(a.text).font(.system(size: 13, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 14).frame(width: 260, alignment: .leading)

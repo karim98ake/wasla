@@ -183,7 +183,8 @@ struct TranscriptLine: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Text(Hder.clock(line.at)).font(.system(size: 11).monospacedDigit()).foregroundStyle(K.gray2)
-            Text(line.lang).font(.system(size: 10, weight: .semibold)).foregroundStyle(K.gray2)
+            Text(line.who == "autre" ? "autre · \(line.lang)" : line.lang).font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(line.who == "autre" ? K.amber : K.gray2)
                 .padding(.horizontal, 5).frame(height: 16).background(Color(white: 0.13), in: RoundedRectangle(cornerRadius: 4))
             Text(line.text).font(.system(size: line.lang == "ar" ? size + 2 : size)).textSelection(.enabled)
                 .multilineTextAlignment(line.lang == "ar" ? .trailing : .leading)
