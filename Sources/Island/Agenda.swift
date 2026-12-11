@@ -22,7 +22,7 @@ final class Agenda: ObservableObject {
 
     init() {
         observer = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
+            onMain { self?.refresh() }
         }
         refresh()
     }

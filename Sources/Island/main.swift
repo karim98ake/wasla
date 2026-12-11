@@ -162,14 +162,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.orderFrontRegardless()
 
         // the pointer, wherever it goes: other apps' moves (global) and ours (local). Mouse moves need no permission.
-        let moved: (NSEvent) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.track() } }
+        let moved: (NSEvent) -> Void = { [weak self] _ in onMain { self?.track() } }
         if let g = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: moved) { monitors.append(g) }
         if let l = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged], handler: { moved($0); return $0 }) { monitors.append(l) }
         // the island also grows and shrinks under a still pointer (an alert): check again after every change
         model.objectWillChange.receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.track() } }.store(in: &bag)
+            .sink { [weak self] _ in onMain { self?.track() } }.store(in: &bag)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
-            .sink { [weak self] _ in MainActor.assumeIsolated { self?.place() } }.store(in: &bag)
+            .sink { [weak self] _ in onMain { self?.place() } }.store(in: &bag)
         model.openBoard = { [weak self] in self?.showBoard() }
         model.openNotes = { [weak self] d in self?.showNotes(d) }
         model.hder.onNote = { [weak self] d in self?.showNotes(d) }
