@@ -33,7 +33,15 @@ cp ThirdParty/mediaremote-adapter/bin/mediaremote-adapter.pl "$APP/Contents/Reso
 cp ThirdParty/mediaremote-adapter/LICENSE "$APP/Contents/Resources/MediaRemoteAdapter-LICENSE.txt"
 cp ThirdParty/LiveIsland-LICENSE.txt "$APP/Contents/Resources/"
 codesign --force --sign - "$APP/Contents/Resources/MediaRemoteAdapter.framework" >/dev/null
-codesign --force --sign - --identifier ma.karim.island "$APP" >/dev/null
+# « Island Local » (scripts/signing-setup.sh) keeps macOS permissions across builds; ad hoc otherwise
+SIGN="$HOME/Library/Application Support/Island/signing"
+if [ -f "$SIGN/island.keychain-db" ] && [ -f "$SIGN/pass" ]; then
+  security unlock-keychain -p "$(cat "$SIGN/pass")" "$SIGN/island.keychain-db"
+  ID=$(/usr/bin/openssl x509 -in "$SIGN/island-local.pem" -noout -fingerprint -sha1 | cut -d= -f2 | tr -d :)
+  codesign --force --keychain "$SIGN/island.keychain-db" --sign "$ID" --identifier ma.karim.island "$APP" >/dev/null
+else
+  codesign --force --sign - --identifier ma.karim.island "$APP" >/dev/null
+fi
 pkill -x Island 2>/dev/null || true
 sleep 0.3
 open "$APP"
