@@ -6,7 +6,8 @@
   if (window.__island) return;
   const post = (m) => {
     try {
-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.island) window.webkit.messageHandlers.island.postMessage(m);
+      if (window.__islandPost) window.__islandPost(m);                       // Wasla for Windows (Tauri)
+      else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.island) window.webkit.messageHandlers.island.postMessage(m);
       else if (window.chrome && window.chrome.webview) window.chrome.webview.postMessage(m);
     } catch (e) {}
   };
