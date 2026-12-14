@@ -125,10 +125,13 @@ final class Messages: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
             memory[id] = mb
             let hidden = v.window === parking && windows[id] == nil
             let busy = recordingTab == id || recordingVoice != nil || holdToast
-            let old = Date().timeIntervalSince(loadedAt[id] ?? .distantPast) > 3 * 3600
-            if economy, hidden, !busy, mb > 500 || old {
+            let age = Date().timeIntervalSince(loadedAt[id] ?? .distantPast)
+            // WhatsApp sits at ~900 Mo normally, and a reload while a new phone is still syncing logs it out:
+            // leave a fresh page alone for an hour, and only reload when it is really heavy.
+            let heavy = mb > (account(id)?.kind == .whatsapp ? 2000 : 1500)
+            if economy, hidden, !busy, age > 3600, heavy || age > 6 * 3600 {
                 v.reload(); loadedAt[id] = Date()
-                Store.log("messages economy reload \(account(id)?.kind.rawValue ?? "?") \(mb) Mo")
+                Store.log("messages economy reload \(account(id)?.name ?? "?") \(mb) Mo")
             }
         }
     }
