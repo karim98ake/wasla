@@ -1,6 +1,7 @@
 // « Messages »: each account is a hidden web page with notify.js; its notifications come here as cards
 // with a reply box. Same behaviour as the Mac app (Messages.swift).
 import { listen } from '@tauri-apps/api/event'
+import { invoke } from '@tauri-apps/api/core'
 import { call, get, set, uid, KINDS, type Account, type Incoming, type Kind } from './store'
 import { t } from './i18n'
 
@@ -49,17 +50,17 @@ export function startAccounts() {
   }, 5 * 60e3)
 }
 
-function openPage(a: Account) {
+async function openPage(a: Account) {
   loadedAt.set(a.id, Date.now())
-  return call('acct_open', { id: a.id, url: KINDS[a.kind].url, title: a.name })
+  try { await invoke('acct_open', { id: a.id, url: KINDS[a.kind].url, title: a.name }); return true }
+  catch (e) { set({ status: `${a.name} : ${e}` }); window.setTimeout(() => set({ status: null }), 8000); return false }
 }
 
 export async function addAccount(kind: Kind) {
   const same = get().accounts.filter((a) => a.kind === kind).length
   const a: Account = { id: uid(), kind, name: KINDS[kind].title + (same ? ` ${same + 1}` : '') }
-  set({ accounts: [...get().accounts, a] })
-  await openPage(a)
-  await call('acct_show', { id: a.id })
+  set({ accounts: [...get().accounts, a], open: false })
+  if (await openPage(a)) await call('acct_show', { id: a.id })
 }
 export function removeAccount(id: string) {
   set({ accounts: get().accounts.filter((a) => a.id !== id), feed: get().feed.filter((m) => m.account !== id) })

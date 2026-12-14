@@ -226,7 +226,7 @@ export function Settings() {
         {st.showSalat && <Row label={t('rappelsOn')}><Toggle on={st.rappels} label={t('rappelsOn')} onChange={(v) => set({ rappels: v })} /></Row>}
         <div className="shortcuts muted small"><b>{t('shortcuts')}</b><br />Ctrl+Shift+V — {t('clip')}<br />{t('scOpenIsland')}</div>
         <div className="settings-foot">
-          <span className="muted small">{t('version')} 0.2.0</span>
+          <span className="muted small">{t('version')} 0.2.1</span>
           <button className="btn soft" onClick={() => call('quit')}><Icon name="power" size={14} />{t('quit')}</button>
         </div>
       </Card>

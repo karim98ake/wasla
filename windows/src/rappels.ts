@@ -4,12 +4,14 @@
 import { get, set, type Rappel } from './store'
 import { times } from './salat'
 import { t } from './i18n'
+import adhanUrl from './audio/adhan.mp3?url'
+import fajrUrl from './audio/adhan-fajr.mp3?url'
 
 const audio = new Audio()
 export const stopAdhan = () => { audio.pause(); audio.currentTime = 0 }
 export function playAdhan(fajr: boolean) {
   if (!get().adhan) return
-  audio.src = fajr ? '/audio/adhan-fajr.mp3' : '/audio/adhan.mp3'
+  audio.src = fajr ? fajrUrl : adhanUrl
   audio.play().catch(() => {})
 }
 export const adhanPlaying = () => !audio.paused

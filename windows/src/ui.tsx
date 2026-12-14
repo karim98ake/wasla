@@ -1,7 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+// The pictures go through Vite (hashed files in /assets, like the code): served the same way on every platform.
+const ART = import.meta.glob('./art/*.{png,jpg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+export const art = (name: string) => ART[`./art/${name}.png`] ?? ART[`./art/${name}.jpg`] ?? ''
+
 export const Art = ({ name, size = 28, style }: { name: string; size?: number; style?: CSSProperties }) => (
-  <img src={`/art/${name}.png`} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', ...style }} />
+  <img src={art(name)} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', ...style }} />
 )
 
 /** The Wasla mark: two point-symmetric hooks (same geometry as the brand kit). */

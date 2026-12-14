@@ -7,12 +7,14 @@ import { methodName, next as nextPrayer, times } from './salat'
 import { Art, Card, Icon, Toggle } from './ui'
 import { hm, left } from './App'
 import { markDone } from './rappels'
+import warshUrl from './quran-data/warsh.json?url'
+import adhkarUrl from './quran-data/adhkar.json?url'
 
 interface Aya { sura_no: number; sura_name_ar: string; aya_no: number; aya_text: string; page: string }
 interface Dhikr { order: number; content: string; count: number; count_description: string; fadl: string; type: number }
 let ayas: Aya[] | null = null, adhkar: Dhikr[] | null = null
-const loadQuran = async (): Promise<Aya[]> => (ayas ??= await (await fetch('/quran/warsh.json')).json())
-const loadAdhkar = async (): Promise<Dhikr[]> => (adhkar ??= await (await fetch('/quran/adhkar.json')).json())
+const loadQuran = async (): Promise<Aya[]> => (ayas ??= await (await fetch(warshUrl)).json())
+const loadAdhkar = async (): Promise<Dhikr[]> => (adhkar ??= await (await fetch(adhkarUrl)).json())
 
 export function SalatQuran({ now }: { now: Date }) {
   const st = useStore()

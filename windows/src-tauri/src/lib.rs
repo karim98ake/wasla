@@ -47,7 +47,7 @@ fn quit(app: AppHandle) { app.exit(0) }
 
 /// Creates the account's page (hidden) if it isn't there yet.
 #[tauri::command]
-fn acct_open(app: AppHandle, id: String, url: String, title: String) -> Result<(), String> {
+async fn acct_open(app: AppHandle, id: String, url: String, title: String) -> Result<(), String> {
     let label = format!("acct-{id}");
     if app.get_webview_window(&label).is_some() { return Ok(()); }
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("accounts").join(&id);
@@ -77,7 +77,7 @@ fn acct_open(app: AppHandle, id: String, url: String, title: String) -> Result<(
 }
 
 #[tauri::command]
-fn acct_show(app: AppHandle, id: String) {
+async fn acct_show(app: AppHandle, id: String) {
     if let Some(w) = app.get_webview_window(&format!("acct-{id}")) {
         let _ = w.show(); let _ = w.unminimize(); let _ = w.set_focus();
     }
