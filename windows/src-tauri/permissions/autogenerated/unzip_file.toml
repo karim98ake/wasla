@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-unzip-file"
+description = "Enables the unzip_file command without any pre-configured scope."
+commands.allow = ["unzip_file"]
+
+[[permission]]
+identifier = "deny-unzip-file"
+description = "Denies the unzip_file command without any pre-configured scope."
+commands.deny = ["unzip_file"]

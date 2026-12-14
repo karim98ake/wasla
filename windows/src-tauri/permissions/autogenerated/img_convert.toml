@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-img-convert"
+description = "Enables the img_convert command without any pre-configured scope."
+commands.allow = ["img_convert"]
+
+[[permission]]
+identifier = "deny-img-convert"
+description = "Denies the img_convert command without any pre-configured scope."
+commands.deny = ["img_convert"]

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { set, useStore, KINDS, type Incoming, type PrayerCard } from './store'
+import { set, useStore, KINDS, type Incoming, type PrayerCard, type Rappel, type SmartCard } from './store'
+import { dismissSmart, runAction } from './clip'
+import { markDone, stopAdhan } from './rappels'
 import { t } from './i18n'
 import { Art, Icon } from './ui'
 import { kindOf, next, openIncoming, reply, voice } from './messages'
@@ -18,7 +20,7 @@ export function MessageCard({ inc }: { inc: Incoming }) {
   return (
     <div className="msgcard" onMouseEnter={() => set({ hoverCard: true })} onMouseLeave={() => set({ hoverCard: false })}>
       <div className="msg-head" onClick={() => openIncoming(inc)} role="button" title={t('open')}>
-        <div className="msg-art" style={{ background: k.color + '38' }}><Art name={k.art} size={34} /></div>
+        <div className="msg-art" style={{ background: k.color + '38' }}><Art name={k.art} size={58} /></div>
         <div className="msg-text">
           <div className="msg-meta">
             <span className="kind" style={{ background: k.color }}>{k.title}</span>
@@ -57,13 +59,50 @@ export function MessageCard({ inc }: { inc: Incoming }) {
 
 export function PrayerCardView({ card }: { card: PrayerCard }) {
   return (
-    <div className="prayercard" onClick={() => set({ prayerCard: null })} role="button">
-      <Art name="d-prayer" size={44} />
+    <div className="prayercard" onClick={() => { stopAdhan(); set({ prayerCard: null }) }} role="button">
+      <Art name="d-prayer" size={75} />
       <div>
         <div className="muted small">{t('itsTime')}</div>
         <div className="prayer-name">{t(card.prayer)} <span className="num">{hm(new Date(card.at))}</span></div>
       </div>
-      <button className="round" aria-label="close"><Icon name="close" /></button>
+      <button className="btn soft end">{t('stop')}</button>
+    </div>
+  )
+}
+
+/** What was just copied: a link, a number, a sum, a colour, an amount — with what to do with it. */
+export function SmartCardView({ card }: { card: SmartCard }) {
+  return (
+    <div className="smartcard" onMouseEnter={() => set({ hoverCard: true })} onMouseLeave={() => set({ hoverCard: false })}>
+      {card.kind === 'color' ? <div className="swatch" style={{ background: card.source }} />
+        : card.qr ? <img className="qr" src={card.qr} alt="QR" /> : <Art name={{ link: 'd-globe', phone: 'd-phone', email: 'd-mail', math: 'd-chart', money: 'd-chart' }[card.kind] || 'd-clip'} size={75} />}
+      <div className="smart-text">
+        <div className="muted small">{t({ link: 'scLink', phone: 'scPhone', email: 'scEmail', math: 'scMath', color: 'scColor', money: 'scMoney' }[card.kind] || 'copied')}</div>
+        <div className="smart-title">{card.title}</div>
+        {card.lines.map((l, i) => <div key={i} className="muted small ellipsis">{l}</div>)}
+        <div className="smart-actions">
+          {card.actions.map((a, i) => <button key={i} className={`btn ${i === 0 ? 'rose' : 'soft'}`} onClick={() => runAction(a.run)}>{a.label}</button>)}
+        </div>
+      </div>
+      <button className="round close-x" onClick={dismissSmart} aria-label="close"><Icon name="close" /></button>
+    </div>
+  )
+}
+
+export function RappelCardView({ r }: { r: Rappel }) {
+  const read = () => {
+    set({ rappel: null, open: true, tab: 'salat', reader: r.kind === 'quran' ? null : r.kind })
+  }
+  return (
+    <div className="prayercard rappel" onMouseEnter={() => set({ hoverCard: true })} onMouseLeave={() => set({ hoverCard: false })}>
+      <Art name={r.kind === 'quran' ? 'd-quran' : 'd-prayer'} size={75} />
+      <div className="grow">
+        <div className="prayer-name">{r.title}</div>
+        {r.body && <div className="muted small num">{r.body}</div>}
+      </div>
+      <button className="btn rose" onClick={read}>{t('read')}</button>
+      {r.kind !== 'quran' && <button className="btn soft" onClick={() => markDone(r.id)}>{t('markDone')}</button>}
+      <button className="btn ghost" onClick={() => set({ rappel: null })}>{t('later')}</button>
     </div>
   )
 }

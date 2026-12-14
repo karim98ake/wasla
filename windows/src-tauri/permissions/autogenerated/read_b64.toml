@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-read-b64"
+description = "Enables the read_b64 command without any pre-configured scope."
+commands.allow = ["read_b64"]
+
+[[permission]]
+identifier = "deny-read-b64"
+description = "Denies the read_b64 command without any pre-configured scope."
+commands.deny = ["read_b64"]

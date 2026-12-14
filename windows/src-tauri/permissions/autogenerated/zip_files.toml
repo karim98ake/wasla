@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-zip-files"
+description = "Enables the zip_files command without any pre-configured scope."
+commands.allow = ["zip_files"]
+
+[[permission]]
+identifier = "deny-zip-files"
+description = "Denies the zip_files command without any pre-configured scope."
+commands.deny = ["zip_files"]

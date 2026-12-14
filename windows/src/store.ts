@@ -4,11 +4,16 @@ import { invoke } from '@tauri-apps/api/core'
 import type { Place } from './salat'
 import { RABAT } from './salat'
 
-export type Tab = 'home' | 'messages' | 'salat' | 'settings'
+export type Tab = 'home' | 'messages' | 'clip' | 'files' | 'tools' | 'cam' | 'tasks' | 'salat' | 'settings'
 export type Kind = 'whatsapp' | 'business' | 'facebook' | 'instagram' | 'gmail' | 'outlook'
 export interface Account { id: string; kind: Kind; name: string }
 export interface Incoming { id: string; account: string; nid: string; title: string; body: string; at: number }
 export interface PrayerCard { prayer: string; at: number }
+export interface Clip { id: string; kind: 'text' | 'image'; text?: string; path?: string; w?: number; h?: number; at: number; pinned?: boolean }
+export interface Task { id: string; title: string; project: string; status: 'todo' | 'doing' | 'done'; at: number; doneAt?: number }
+export interface SmartCard { kind: string; title: string; lines: string[]; source: string; qr?: string; actions: { label: string; run: string }[] }
+export interface Rappel { id: string; kind: 'adhkar-sbah' | 'adhkar-masa' | 'quran'; title: string; body: string }
+export interface Playing { title: string; artist: string; playing: boolean; app: string; pos: number; len: number }
 
 export const KINDS: Record<Kind, { title: string; url: string; color: string; art: string }> = {
   whatsapp: { title: 'WhatsApp', url: 'https://web.whatsapp.com', color: '#25D366', art: 'd-msg' },
@@ -40,6 +45,23 @@ export interface State {
   prayerCard: PrayerCard | null
   weather: { temp: number; code: number } | null
   hoverCard: boolean             // the pointer is on a card: keep it
+  clips: Clip[]
+  shelf: string[]                // files parked in the tray
+  tasks: Task[]
+  note: string
+  focusMin: number
+  focusEnds: number | null
+  focusLeft: number | null      // paused: ms left
+  khatma: number                // next Quran page (1…604)
+  adhan: boolean
+  rappels: boolean
+  done: Record<string, string>  // rappel id + day → 'done'
+  smart: SmartCard | null
+  smartOn: boolean
+  rappel: Rappel | null
+  reader: 'adhkar-sbah' | 'adhkar-masa' | null
+  playing: Playing | null
+  busy: Record<string, string>  // a long job → its words
 }
 
 let s: State = {
@@ -61,9 +83,26 @@ let s: State = {
   prayerCard: null,
   weather: null,
   hoverCard: false,
+  clips: load('w.clips', [] as Clip[]),
+  shelf: load('w.shelf', [] as string[]),
+  tasks: load('w.tasks', [] as Task[]),
+  note: load('w.note', ''),
+  focusMin: load('w.focusMin', 25),
+  focusEnds: null,
+  focusLeft: null,
+  khatma: load('w.khatma', 1),
+  adhan: load('w.adhan', true),
+  rappels: load('w.rappels', true),
+  done: load('w.done', {} as Record<string, string>),
+  smart: null,
+  smartOn: load('w.smartOn', true),
+  rappel: null,
+  reader: null,
+  playing: null,
+  busy: {},
 }
 const subs = new Set<() => void>()
-const SAVED: (keyof State)[] = ['onboarded', 'place', 'showSalat', 'economy', 'accounts']
+const SAVED: (keyof State)[] = ['onboarded', 'place', 'showSalat', 'economy', 'accounts', 'clips', 'shelf', 'tasks', 'note', 'focusMin', 'khatma', 'adhan', 'rappels', 'done', 'smartOn']
 export function set(p: Partial<State>) {
   s = { ...s, ...p }
   for (const k of SAVED) if (k in p) localStorage.setItem('w.' + k, JSON.stringify(s[k]))
@@ -75,3 +114,6 @@ export function useStore(): State {
 }
 export const call = <T = unknown,>(cmd: string, args?: Record<string, unknown>) => invoke<T>(cmd, args).catch((e) => { console.warn(cmd, e); return undefined as T })
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
+
+/** Running inside the app (not the browser preview). */
+export const inApp = '__TAURI_INTERNALS__' in window

@@ -2,19 +2,27 @@
 // Salat, Réglages); a message or a prayer shows as a card in its place. Same rules as the Mac notch app.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { listen } from '@tauri-apps/api/event'
-import { call, get, set, useStore, type Tab } from './store'
+import { call, get, inApp, set, useStore, type Tab } from './store'
 import { getLang, t, locale } from './i18n'
 import { next as nextPrayer, times } from './salat'
-import { Art, Lockup, Mark, WeatherIcon } from './ui'
-import { MessageCard, PrayerCardView } from './cards'
-import { Home, Messages, Salat, Settings } from './tabs'
+import { Art, Mark, WeatherIcon } from './ui'
+import { MessageCard, PrayerCardView, RappelCardView, SmartCardView } from './cards'
+import { Home, Messages, Settings } from './tabs'
+import { SalatQuran } from './quran'
+import { ClipTab } from './clipui'
+import { Files, Tools, startDrops } from './files'
+import { Cam } from './cam'
+import { Tasks } from './tasks'
+import { startClipboard } from './clip'
+import { startMedia, tickFocus } from './extras'
+import { playAdhan, tickRappels } from './rappels'
 import { Onboarding } from './onboarding'
 import { startAccounts } from './messages'
 
 // ---- pointer: open on hover, close when it leaves (cards never open the island) ----
 let openTimer: number | undefined, closeTimer: number | undefined
 let armed = true
-const cardUp = () => { const s = get(); return !!(s.toast || s.prayerCard) || !s.onboarded }
+const cardUp = () => { const s = get(); return !!(s.toast || s.prayerCard || s.smart || s.rappel) || !s.onboarded }
 function pointerIn() {
   clearTimeout(closeTimer)
   if (get().open || cardUp() || !armed) return
@@ -59,32 +67,35 @@ export default function App() {
   const lang = getLang()
 
   useEffect(() => {
-    startAccounts()
+    if (inApp) { startAccounts(); startClipboard(); startDrops(); startMedia() }
     fetchWeather()
+    const r = setInterval(() => tickRappels(), 30e3)
     const w = setInterval(fetchWeather, 20 * 60e3)
     const u1 = listen<boolean>('pointer', ({ payload }) => (payload ? pointerIn() : pointerOut()))
     const u2 = listen<string>('open', ({ payload }) => { call('island_focus'); go((payload as Tab) || 'home') })
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') set({ open: false }) }
     window.addEventListener('keydown', esc)
-    return () => { clearInterval(w); u1.then((f) => f()); u2.then((f) => f()); window.removeEventListener('keydown', esc) }
+    return () => { clearInterval(w); clearInterval(r); u1.then((f) => f()); u2.then((f) => f()); window.removeEventListener('keydown', esc) }
   }, [])
   useEffect(() => { fetchWeather() }, [st.place.lat, st.place.lng])
 
   // a card coming up disarms hover-open until the pointer has left once
-  const card = !!(st.toast || st.prayerCard)
+  const card = !!(st.toast || st.prayerCard || st.smart || st.rappel)
   useEffect(() => { if (card) { armed = false; clearTimeout(openTimer) } }, [card])
 
   // the prayer card, at the prayer's minute (kept 90 s)
   const fired = useRef('')
   useEffect(() => {
+    tickFocus()
     if (!st.showSalat) return
     for (const [p, d] of times(now, st.place)) {
       if (p === 'shuruq') continue
       const key = p + d.toDateString()
       if (now >= d && now.getTime() - d.getTime() < 60e3 && fired.current !== key) {
         fired.current = key
-        set({ prayerCard: { prayer: p, at: d.getTime() } })
-        window.setTimeout(() => set({ prayerCard: null }), 90e3)
+        set({ prayerCard: { prayer: p, at: d.getTime() }, smart: null })
+        playAdhan(p === 'fajr')
+        window.setTimeout(() => set({ prayerCard: null }), st.adhan ? 200e3 : 90e3)
       }
     }
   }, [now, st.showSalat, st.place])
@@ -104,7 +115,10 @@ export default function App() {
 
   const [np, nd] = nextPrayer(st.place, now)
   const unread = Object.values(st.unread).reduce((a, b) => a + b, 0)
-  const mode = !st.onboarded ? 'onboard' : st.open ? 'open' : st.toast ? 'toast' : st.prayerCard ? 'prayer' : 'closed'
+  const mode = !st.onboarded ? 'onboard' : st.open ? 'open' : st.prayerCard ? 'prayer' : st.toast ? 'toast' : st.rappel ? 'rappel' : st.smart ? 'smart' : 'closed'
+  const TABS: Tab[] = ['home', 'messages', 'clip', 'files', 'tools', 'cam', 'tasks', 'salat', 'settings']
+  const ART: Record<Tab, string> = { home: 'd-home', messages: 'd-msg', clip: 'd-clip', files: 'd-files', tools: 'd-tools', cam: 'd-cam', tasks: 'd-tasks', salat: 'd-prayer', settings: 'd-settings' }
+  const focusLeft = st.focusEnds ? Math.max(0, st.focusEnds - now.getTime()) : null
 
   return (
     <div className={`stage ${lang === 'ar' ? 'rtl' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -118,7 +132,9 @@ export default function App() {
           <div className="pill">
             <Mark size={13} color="var(--rose)" />
             <span className="pill-time num">{hm(now)}</span>
-            {unread > 0
+            {focusLeft !== null ? <span className="pill-next rose num">◔ {Math.floor(focusLeft / 60000)}:{String(Math.floor(focusLeft / 1000) % 60).padStart(2, '0')}</span>
+              : st.playing?.playing ? <span className="pill-next pill-music"><i className="eq"><b /><b /><b /></i><span className="ellipsis">{st.playing.title}</span></span>
+              : unread > 0
               ? <span className="pill-badge num">{unread > 99 ? '99+' : unread}</span>
               : st.showSalat ? <span className="pill-next"><span>{t(np)}</span> <span className="num">{hm(nd)}</span></span>
               : st.weather ? <span className="pill-next num">{st.weather.temp}°</span> : <span />}
@@ -126,29 +142,34 @@ export default function App() {
         )}
         {mode === 'toast' && st.toast && <MessageCard inc={st.toast} />}
         {mode === 'prayer' && st.prayerCard && <PrayerCardView card={st.prayerCard} />}
+        {mode === 'rappel' && st.rappel && <RappelCardView r={st.rappel} />}
+        {mode === 'smart' && st.smart && <SmartCardView card={st.smart} />}
         {mode === 'onboard' && <Onboarding />}
         {mode === 'open' && (
           <div className="panel">
             <header className="bar">
               <nav className="tabs">
-                {(['home', 'messages', 'salat', 'settings'] as Tab[]).filter((x) => x !== 'salat' || st.showSalat).map((x) => (
-                  <button key={x} className={`tab ${st.tab === x ? 'on' : ''}`} onClick={() => set({ tab: x })} title={t(x)}>
-                    <Art name={{ home: 'd-home', messages: 'd-msg', salat: 'd-prayer', settings: 'd-settings' }[x]} size={26} />
-                    {st.tab === x && <span>{t(x)}</span>}
+                {TABS.filter((x) => x !== 'salat' || st.showSalat).map((x) => (
+                  <button key={x} className={`tab ${st.tab === x ? 'on' : ''}`} onClick={() => set({ tab: x })} title={t(x === 'salat' ? 'salatQuran' : x)}>
+                    <Art name={ART[x]} size={44} />
+                    {st.tab === x && <span>{t(x === 'salat' ? 'salatQuran' : x)}</span>}
                     {x === 'messages' && unread > 0 && st.tab !== x && <i className="dot" />}
                   </button>
                 ))}
               </nav>
               <div className="bar-right">
-                {st.weather && <span className="chip"><WeatherIcon code={st.weather.code} night={now.getHours() < 7 || now.getHours() > 18} /><b className="num">{st.weather.temp}°</b> {st.place.name}</span>}
-                {st.showSalat && <span className="chip"><Art name="d-prayer" size={18} />{t(np)} <b className="num">{hm(nd)}</b></span>}
-                <Lockup size={15} />
+                {st.showSalat && <span className="chip"><Art name="d-prayer" size={31} />{t(np)} <b className="num">{hm(nd)}</b></span>}
               </div>
             </header>
             <main className="content">
               {st.tab === 'home' && <Home now={now} />}
               {st.tab === 'messages' && <Messages />}
-              {st.tab === 'salat' && <Salat now={now} />}
+              {st.tab === 'clip' && <ClipTab />}
+              {st.tab === 'files' && <Files />}
+              {st.tab === 'tools' && <Tools />}
+              {st.tab === 'cam' && <Cam />}
+              {st.tab === 'tasks' && <Tasks />}
+              {st.tab === 'salat' && <SalatQuran now={now} />}
               {st.tab === 'settings' && <Settings />}
             </main>
           </div>

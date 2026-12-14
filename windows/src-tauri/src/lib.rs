@@ -1,5 +1,6 @@
 //! Wasla for Windows: the island (one transparent, always-on-top window at the top of the screen) and the
 //! « Messages » accounts (one web view each, its own storage folder, the shared notify.js bridge).
+mod feats;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -144,9 +145,25 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| { let _ = app.emit_to("island", "open", "home"); }))
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_shortcuts(["ctrl+shift+v", "ctrl+shift+space"]).expect("shortcuts")
+                .with_handler(|app, sc, e| {
+                    if e.state() != tauri_plugin_global_shortcut::ShortcutState::Pressed { return; }
+                    let tab = if sc.matches(tauri_plugin_global_shortcut::Modifiers::CONTROL | tauri_plugin_global_shortcut::Modifiers::SHIFT, tauri_plugin_global_shortcut::Code::KeyV) { "clip" } else { "home" };
+                    if let Some(w) = app.get_webview_window("island") { let _ = w.set_focus(); }
+                    let _ = app.emit_to("island", "open", tab);
+                })
+                .build(),
+        )
         .manage(Hit::default())
+        .manage(feats::ClipSelf(std::sync::Mutex::new((String::new(), 0))))
         .invoke_handler(tauri::generate_handler![
-            bridge, set_hit, island_focus, quit, acct_open, acct_show, acct_eval, acct_reload, acct_remove
+            bridge, set_hit, island_focus, quit, acct_open, acct_show, acct_eval, acct_reload, acct_remove,
+            feats::clip_text, feats::clip_image, feats::shot_screen, feats::shot_window, feats::file_info, feats::read_b64,
+            feats::write_b64, feats::list_dir, feats::delete_file, feats::rename_files, feats::zip_files, feats::unzip_file,
+            feats::img_convert, feats::media_now, feats::media_cmd
         ])
         .setup(move |app| {
             let w = app.get_webview_window("island").expect("island window");
@@ -158,6 +175,7 @@ pub fn run() {
             let w2 = w.clone();
             w.on_window_event(move |e| if let tauri::WindowEvent::ScaleFactorChanged { .. } = e { place(&w2) });
             watch_pointer(app.handle().clone());
+            feats::watch_clipboard(app.handle().clone());
 
             let open = MenuItem::with_id(app, "open", "Ouvrir Wasla", true, None::<&str>)?;
             let settings = MenuItem::with_id(app, "settings", "Réglages", true, None::<&str>)?;

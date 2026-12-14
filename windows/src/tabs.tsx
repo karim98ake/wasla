@@ -6,6 +6,7 @@ import { methodName, next as nextPrayer, times, type Place } from './salat'
 import { Art, Card, Icon, Toggle, WeatherIcon, weatherWord } from './ui'
 import { addAccount, openIncoming, reload, removeAccount, showPage } from './messages'
 import { hm, left } from './App'
+import { FocusCard, MediaCard, NoteCard, useBattery } from './extras'
 
 const hijri = (d: Date) => {
   try { return new Intl.DateTimeFormat(getLang() === 'ar' ? 'ar-MA-u-ca-islamic-umalqura' : 'fr-MA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d) } catch { return '' }
@@ -14,17 +15,19 @@ const hijri = (d: Date) => {
 export function Home({ now }: { now: Date }) {
   const st = useStore()
   const [np, nd] = nextPrayer(st.place, now)
+  const bat = useBattery()
   return (
     <div className="home">
       <Card className="hero">
+        {bat && !(bat.level === 1 && bat.charging) && <span className="hero-bat num">{bat.charging ? '⚡' : ''}{Math.round(bat.level * 100)} %</span>}
         <div className="hero-time num">{hm(now)}</div>
         <div className="hero-date">{now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
         <div className="hero-hijri">{hijri(now)}</div>
       </Card>
       <div className="col">
         {st.showSalat && (
-          <Card className="tile" >
-            <Art name="d-prayer" size={40} />
+          <Card className="tile">
+            <Art name="d-prayer" size={61} />
             <div>
               <div className="muted small">{t('nextPrayer')}</div>
               <div className="tile-big">{t(np)} <span className="num">{hm(nd)}</span></div>
@@ -32,9 +35,9 @@ export function Home({ now }: { now: Date }) {
             </div>
           </Card>
         )}
-        {st.weather && (
+        {st.playing ? <MediaCard /> : st.weather && (
           <Card className="tile">
-            <WeatherIcon code={st.weather.code} size={40} night={now.getHours() < 7 || now.getHours() > 18} />
+            <WeatherIcon code={st.weather.code} size={36} night={now.getHours() < 7 || now.getHours() > 18} />
             <div>
               <div className="muted small">{st.place.name}</div>
               <div className="tile-big"><span className="num">{st.weather.temp}°</span> {weatherWord(st.weather.code, getLang())}</div>
@@ -42,11 +45,13 @@ export function Home({ now }: { now: Date }) {
           </Card>
         )}
       </div>
+      <FocusCard now={now} />
       <Card className="recent">
         <div className="card-title">{t('recent')}</div>
         {st.feed.length === 0 && <div className="muted small">{t('noMessages')}</div>}
         {st.feed.slice(0, 4).map((m) => <FeedRow key={m.id} id={m.id} />)}
       </Card>
+      <NoteCard />
     </div>
   )
 }
@@ -78,7 +83,7 @@ export function Messages() {
           return (
             <div key={a.id} className="acct">
               <button className="acct-main" onClick={() => showPage(a.id)} title={t('open')}>
-                <span className="acct-art" style={{ background: k.color + '38' }}><Art name={k.art} size={24} /></span>
+                <span className="acct-art" style={{ background: k.color + '38' }}><Art name={k.art} size={41} /></span>
                 <span className="acct-name">{a.name}</span>
                 {n > 0 && <span className="badge num">{n}</span>}
               </button>
@@ -114,7 +119,7 @@ export function AddAccounts({ onDone }: { onDone?: () => void }) {
       <div className="kinds">
         {(Object.keys(KINDS) as Kind[]).map((k) => (
           <button key={k} className="kind-btn" onClick={() => { addAccount(k); onDone?.() }}>
-            <span className="acct-art" style={{ background: KINDS[k].color + '38' }}><Art name={KINDS[k].art} size={26} /></span>
+            <span className="acct-art" style={{ background: KINDS[k].color + '38' }}><Art name={KINDS[k].art} size={44} /></span>
             {KINDS[k].title}
           </button>
         ))}
@@ -131,7 +136,7 @@ export function Salat({ now }: { now: Date }) {
   return (
     <div className="salat">
       <Card className="salat-next">
-        <Art name="d-prayer" size={56} />
+        <Art name="d-prayer" size={95} />
         <div>
           <div className="muted small">{t('nextPrayer')}</div>
           <div className="salat-big">{t(np)} <span className="num">{hm(nd)}</span></div>
@@ -214,8 +219,12 @@ export function Settings() {
       </Card>
       <Card>
         <Row label={t('startup')}><Toggle on={auto} label={t('startup')} onChange={async (v) => { try { v ? await enable() : await disable(); setAuto(v) } catch { /* not allowed */ } }} /></Row>
-        <Row label={t('showSalat')}><Toggle on={st.showSalat} label={t('showSalat')} onChange={(v) => set({ showSalat: v, tab: st.tab === 'salat' ? 'home' : st.tab })} /></Row>
+        <Row label={t('spiritual')}><Toggle on={st.showSalat} label={t('spiritual')} onChange={(v) => set({ showSalat: v, tab: st.tab === 'salat' ? 'home' : st.tab })} /></Row>
         <Row label={t('economy')} hint={t('economyOn')}><Toggle on={st.economy} label={t('economy')} onChange={(v) => set({ economy: v })} /></Row>
+        <Row label={t('smartCards')}><Toggle on={st.smartOn} label={t('smartCards')} onChange={(v) => set({ smartOn: v })} /></Row>
+        {st.showSalat && <Row label={t('adhan')}><Toggle on={st.adhan} label={t('adhan')} onChange={(v) => set({ adhan: v })} /></Row>}
+        {st.showSalat && <Row label={t('rappelsOn')}><Toggle on={st.rappels} label={t('rappelsOn')} onChange={(v) => set({ rappels: v })} /></Row>}
+        <div className="shortcuts muted small"><b>{t('shortcuts')}</b><br />Ctrl+Shift+V — {t('clip')}<br />{t('scOpenIsland')}</div>
         <div className="settings-foot">
           <span className="muted small">{t('version')} 0.1.0</span>
           <button className="btn soft" onClick={() => call('quit')}><Icon name="power" size={14} />{t('quit')}</button>
