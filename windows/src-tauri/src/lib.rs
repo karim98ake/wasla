@@ -62,6 +62,12 @@ async fn acct_open(app: AppHandle, id: String, url: String, title: String) -> Re
         .user_agent(UA)
         .data_directory(dir)
         .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
+        // WebView2's « allow the microphone? » bubble would open on a hidden window and never be seen:
+        // the accounts' own pages get the mic (voice notes), the rest keeps asking.
+        .on_permission_request(|_, kind| match kind {
+            tauri::webview::PermissionKind::Microphone => tauri::webview::PermissionResponse::Allow,
+            _ => tauri::webview::PermissionResponse::Default,
+        })
         .on_navigation(move |u| {
             if is_own(u) { return true; }
             let _ = tauri_plugin_opener::OpenerExt::opener(&opener).open_url(u.as_str(), None::<&str>);

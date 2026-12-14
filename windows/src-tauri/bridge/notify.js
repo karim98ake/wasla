@@ -177,7 +177,9 @@
     }
     const b = firstOf(action === "send" ? SEND : DEL);
     if (b) { b.click(); return action === "send" ? "sent" : "cancelled"; }
-    return "no-button";
+    // not found: say what the bar holds, so the log shows the new label
+    const bar = [...document.querySelectorAll("footer button, footer [role=button], footer [data-icon]")].map((e) => e.getAttribute("aria-label") || e.getAttribute("data-icon")).filter(Boolean);
+    return "no-button " + bar.slice(0, 12).join("|");
   };
   post({ type: "ready", url: location.host });
 })();

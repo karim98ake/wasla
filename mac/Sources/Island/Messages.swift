@@ -344,7 +344,9 @@ final class Messages: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         decisionHandler(.allow)
     }
     func webView(_ w: WKWebView, requestMediaCapturePermissionFor o: WKSecurityOrigin, initiatedByFrame f: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
-        decisionHandler(.prompt)
+        // WebKit's own « allow the microphone? » sheet opens on the hidden page and is never seen,
+        // so a voice note never starts: the microphone is granted to the accounts' own pages, the camera still asks.
+        decisionHandler(type == .microphone ? .grant : .prompt)
     }
 }
 
