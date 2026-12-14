@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acct-show"
+description = "Enables the acct_show command without any pre-configured scope."
+commands.allow = ["acct_show"]
+
+[[permission]]
+identifier = "deny-acct-show"
+description = "Denies the acct_show command without any pre-configured scope."
+commands.deny = ["acct_show"]

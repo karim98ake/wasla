@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acct-eval"
+description = "Enables the acct_eval command without any pre-configured scope."
+commands.allow = ["acct_eval"]
+
+[[permission]]
+identifier = "deny-acct-eval"
+description = "Denies the acct_eval command without any pre-configured scope."
+commands.deny = ["acct_eval"]

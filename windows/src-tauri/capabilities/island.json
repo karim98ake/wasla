@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "island",
+  "description": "The island window: everything the app itself does.",
+  "windows": ["island"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-focus",
+    "opener:default",
+    "opener:allow-open-url",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled",
+    "allow-acct-open", "allow-acct-show", "allow-acct-eval", "allow-acct-reload", "allow-acct-remove",
+    "allow-set-hit", "allow-island-focus", "allow-quit"
+  ]
+}

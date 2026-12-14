@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/remote-schema.json",
+  "identifier": "accounts",
+  "description": "Account pages (WhatsApp Web, Gmail…): they may only hand their notifications to the app.",
+  "windows": ["acct-*"],
+  "remote": {
+    "urls": [
+      "https://*.whatsapp.com", "https://*.facebook.com", "https://*.instagram.com", "https://*.messenger.com",
+      "https://*.google.com", "https://*.office.com", "https://*.live.com", "https://*.outlook.com",
+      "https://*.microsoft.com", "https://*.microsoftonline.com"
+    ]
+  },
+  "permissions": ["allow-bridge"]
+}
