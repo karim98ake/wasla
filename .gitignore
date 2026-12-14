@@ -1,5 +1,15 @@
+# Mac
 .build/
 build/
-.DS_Store
+mac/.build/
+mac/build/
 *.wav
 __pycache__/
+# Windows
+windows/node_modules/
+windows/dist/
+windows/src-tauri/target/
+windows/src-tauri/gen/
+# both
+.DS_Store
+node_modules/
