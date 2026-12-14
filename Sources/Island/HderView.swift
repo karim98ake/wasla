@@ -118,7 +118,7 @@ struct NotesView: View {
                         Spacer(minLength: 8)
                         Button { ui.copy(q, tag: "q\(i)") } label: {
                             Image(systemName: ui.copied == "q\(i)" ? "checkmark" : "doc.on.doc").foregroundStyle(ui.copied == "q\(i)" ? K.green : K.gray2)
-                        }.buttonStyle(.plain).help("Copier")
+                        }.buttonStyle(.island).help("Copier")
                     }
                     .padding(.vertical, 3)
                 }
@@ -132,7 +132,7 @@ struct NotesView: View {
                         Spacer()
                         Image(systemName: ui.showTranscript ? "chevron.up" : "chevron.down").foregroundStyle(K.gray2)
                     }.contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.island)
                 if ui.showTranscript || ui.note == nil {
                     ForEach(ui.lines) { l in TranscriptLine(line: l) }
                 }
@@ -172,7 +172,7 @@ struct NotesView: View {
             .padding(.horizontal, 12).frame(height: 30)
             .background(filled ? Color.white : Color(white: 0.13), in: RoundedRectangle(cornerRadius: 8))
             .foregroundStyle(filled ? .black : .white)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
 }
 

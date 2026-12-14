@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b0b10;font-family:-apple-system,"SF Pro Display",system-ui;color:#fff;padding:40px;display:flex;flex-direction:column;gap:46px}
+h1.lbl{font-size:22px;color:#9aa;margin:0 0 -30px;font-weight:600}
+.row{display:flex;gap:40px}
+.frame{width:820px;height:600px;border-radius:0 0 42px 42px;overflow:hidden;position:relative;background:#000;box-shadow:0 30px 80px #0009}
+.stage{position:absolute;inset:0;background:#000 var(--img) center 0/150% auto no-repeat;filter:contrast(1.25) brightness(.62) saturate(1.1)}
+.tint{position:absolute;inset:0;background:var(--tint);mix-blend-mode:color}
+.shade{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 22%,#000a,#0000 70%),linear-gradient(#0000 40%,#000 60%)}
+.notch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:300px;height:30px;background:#000;border-radius:0 0 16px 16px}
+.demo{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:#000;border-radius:26px;padding:18px 22px;box-shadow:0 0 0 1px #ffffff22,0 20px 60px #000c}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 46px 28px;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:16px}.dots i{width:7px;height:7px;border-radius:9px;background:#ffffff66}.dots i.on{width:26px;background:#fff}
+.t{font-size:32px;font-weight:800;letter-spacing:-.4px;color:#fff}
+.s{font-size:16.5px;font-weight:500;color:#fff;margin:8px auto 16px;max-width:600px;line-height:1.4}
+.opt{display:flex;align-items:center;gap:12px;background:#141418;border:1px solid #ffffff30;border-radius:14px;padding:10px 14px;margin:6px auto;max-width:430px;font-size:14px;font-weight:600;text-align:left}
+.opt b{margin-left:auto;width:20px;height:20px;border-radius:20px;border:2px solid #fff6}.opt b.on{background:var(--acc);border-color:var(--acc)}
+.btn{display:inline-block;margin-top:14px;background:var(--acc);color:#000;font-weight:800;font-size:16px;padding:12px 44px;border-radius:30px;box-shadow:0 0 30px var(--acc)}
+.back{position:absolute;left:22px;top:18px;width:30px;height:30px;border-radius:30px;background:#000a;border:1px solid #fff3;display:grid;place-items:center;font-size:15px}
+.files{display:flex;gap:18px}.f{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff}.f img{height:52px}
+.tools{display:flex;gap:10px;margin-top:14px}.tl{width:74px;height:70px;border-radius:14px;background:#1c1c22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;font-weight:700}.tl img{height:34px}.tl.on{background:var(--acc);color:#000}
+.hello{position:absolute;inset:0;display:grid;place-items:center;backdrop-filter:blur(18px);background:#000a}
+.hello span{font:italic 700 120px "Snell Roundhand","Apple Chancery",cursive;color:#fff;text-shadow:0 0 40px var(--acc)}
+.search{display:flex;align-items:center;gap:10px;background:#000;border:2px solid var(--acc);border-radius:16px;padding:12px 16px;font-size:17px;font-weight:600;width:360px}
+.sug{background:#000;border-radius:14px;margin-top:6px;overflow:hidden;border:1px solid #fff2}.sug div{padding:9px 16px;font-size:14px;font-weight:600;text-align:left}.sug div small{color:#fff;opacity:.8;font-weight:500;margin-left:6px}.sug div.on{background:#ffffff1c}
+.map{width:360px;height:92px;border-radius:16px;margin-top:10px;background:radial-gradient(circle at 50% 50%,#2a3a8a,#0b1033);position:relative;overflow:hidden;border:1px solid #fff3}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,#ffffff0c 0 2px,#0000 2px 26px),repeating-linear-gradient(-55deg,#ffffff0c 0 2px,#0000 2px 34px)}
+.pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);font-size:34px}
+.pray{position:absolute;right:12px;bottom:10px;background:#000c;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:700}
+.loc{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--acc)}
+</style></head><body>
+<script>
+const A="../Resources/Art/";
+function frame(img,tint,acc,inner){return `<div class="frame" style="--img:url(${A}gen6/${img}.png);--tint:${tint};--acc:${acc}"><div class="stage"></div>${tint!=='none'?'<div class="tint"></div>':''}<div class="shade"></div><div class="notch"></div>${inner}</div>`}
+const dots=n=>`<div class="dots">${[0,1,2,3,4,5,6].map(i=>`<i class="${i==n?'on':''}"></i>`).join('')}</div>`
+const welcome=`<div class="hello"><span>Salam</span></div>`
+const welcome2=`<div class="bottom">${dots(0)}<div class="t">Marhba bik f Island.</div><div class="s">Messages, IA, fichiers w nhar dyalk, kolchi f l'encoche. Khtar lougha dyalk.</div>
+<div style="display:flex;gap:10px;justify-content:center">${[['lang-dar','Darija'],['lang-fr','Français'],['lang-en','English'],['lang-ar','العربية']].map((l,i)=>`<div class="tl ${i==0?'on':''}" style="width:96px;height:84px"><img src="${A}d-${l[0]}.png" style="height:42px">${l[1]}</div>`).join('')}</div>
+<div class="btn">Bda →</div></div>`
+const tools=`<div class="back">‹</div><div class="demo"><div class="files">${[['image','Tahoe.jpg'],['pdf','Brief.pdf'],['notes','Notes.txt'],['folder','Projet']].map(f=>`<div class="f"><img src="${A}d-${f[0]}.png">${f[1]}</div>`).join('')}</div>
+<div class="tools">${[['rename','Renommer'],['pdf','→ PDF'],['cutout','Détourer'],['compress','Alléger'],['zip','ZIP']].map((t,i)=>`<div class="tl ${i==0?'on':''}"><img src="${A}d-${t[0]}.png">${t[1]}</div>`).join('')}</div></div>
+<div class="bottom">${dots(3)}<div class="t">Kolchi l-fichiers, f blasa wa7da.</div><div class="s">Jerr l-fichiers l l'encoche: beddel smiya, dir PDF, 7iyed l-fond, khffef. Fin yemchiw?</div>
+<div class="opt">📄 7da l-fichier l-asli <b class="on"></b></div><div class="opt">⬇️ Téléchargements <b></b></div><div class="btn">Kmml →</div></div>`
+const city=`<div class="back">‹</div><div class="demo" style="top:40px;padding:16px"><div class="search">🔎 Casa<span style="opacity:.4">|</span></div>
+<div class="sug"><div class="on">Casablanca<small>Maroc 🇲🇦</small></div></div>
+<div class="map"><div class="pin">📍</div><div class="pray">Fajr 6h20 · Casablanca</div></div></div>
+<div class="bottom">${dots(2)}<div class="t">Fin kayn ?</div><div class="s">Kteb mdintek (ay blad f l-3alam) ola khalli Island y9elleb 3lik. Menha l-w9at w l-jaw.</div>
+<div class="loc">📍 Localiser automatiquement</div><br><div class="btn">Kmml →</div></div>`
+const pairs=[['stage-a','Version A — l-jzira (Island)'],['stage-b','Version B — l-Oudayas (Rabat)']];
+document.body.innerHTML=pairs.map(([img,name])=>`<h1 class="lbl">${name}</h1><div class="row">${frame(img,'none','#7fa8ff',welcome)}${frame(img,'none','#7fa8ff',welcome2)}</div><div class="row">${frame(img,'none','#7fa8ff',tools)}${frame(img,'#ff8a3d','#ffb27a',city)}</div>`).join('')
+</script></body></html>

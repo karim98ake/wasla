@@ -75,11 +75,14 @@ enum Transcript {
     private static var cache: [String: (size: Int, tail: Tail)] = [:]
     private static let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".claude/projects")
 
+    private static var paths: [String: String] = [:]
     static func tail(_ sessionId: String) -> Tail {
         let fm = FileManager.default
-        guard let dirs = try? fm.contentsOfDirectory(atPath: root.path),
-              let path = dirs.lazy.map({ root.appendingPathComponent($0).appendingPathComponent(sessionId + ".jsonl").path })
-                .first(where: { fm.fileExists(atPath: $0) }),
+        if let p = paths[sessionId], !fm.fileExists(atPath: p) { paths[sessionId] = nil }
+        if paths[sessionId] == nil, let dirs = try? fm.contentsOfDirectory(atPath: root.path) {
+            paths[sessionId] = dirs.lazy.map({ root.appendingPathComponent($0).appendingPathComponent(sessionId + ".jsonl").path }).first(where: { fm.fileExists(atPath: $0) })
+        }
+        guard let path = paths[sessionId],
               let size = (try? fm.attributesOfItem(atPath: path))?[.size] as? Int else { return Tail() }
         if let c = cache[path], c.size == size { return c.tail }
         guard let h = FileHandle(forReadingAtPath: path) else { return Tail() }

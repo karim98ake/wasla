@@ -35,15 +35,33 @@ enum Paste {
 /// ⌃⌥D anywhere: start or stop a dictation (no permission needed for a hot key).
 enum HotKey {
     nonisolated(unsafe) static var action: (() -> Void)?
+    /// ⌃⇧V: the clipboard history.
+    nonisolated(unsafe) static var clip: (() -> Void)?
+    /// ⌃⌥T: text from the screen.
+    nonisolated(unsafe) static var ocr: (() -> Void)?
+    nonisolated(unsafe) private static var ref3: EventHotKeyRef?
+    /// ⌃⌥R: a reminder by voice.
+    nonisolated(unsafe) static var remind: (() -> Void)?
+    nonisolated(unsafe) private static var ref4: EventHotKeyRef?
     nonisolated(unsafe) private static var ref: EventHotKeyRef?
+    nonisolated(unsafe) private static var ref2: EventHotKeyRef?
 
     static func install() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
-            DispatchQueue.main.async { HotKey.action?() }
+        InstallEventHandler(GetApplicationEventTarget(), { _, ev, _ in
+            var hk = EventHotKeyID()
+            GetEventParameter(ev, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &hk)
+            let id = hk.id
+            DispatchQueue.main.async { if id == 2 { HotKey.clip?() } else if id == 3 { HotKey.ocr?() } else if id == 4 { HotKey.remind?() } else { HotKey.action?() } }
             return noErr
         }, 1, &spec, nil, nil)
+        RegisterEventHotKey(UInt32(kVK_ANSI_V), UInt32(controlKey | shiftKey), EventHotKeyID(signature: OSType(0x49534C44), id: 2),
+                            GetApplicationEventTarget(), 0, &ref2)
         RegisterEventHotKey(UInt32(kVK_ANSI_D), UInt32(controlKey | optionKey), EventHotKeyID(signature: OSType(0x49534C44), id: 1),
                             GetApplicationEventTarget(), 0, &ref)
+        RegisterEventHotKey(UInt32(kVK_ANSI_T), UInt32(controlKey | optionKey), EventHotKeyID(signature: OSType(0x49534C44), id: 3),
+                            GetApplicationEventTarget(), 0, &ref3)
+        RegisterEventHotKey(UInt32(kVK_ANSI_R), UInt32(controlKey | optionKey), EventHotKeyID(signature: OSType(0x49534C44), id: 4),
+                            GetApplicationEventTarget(), 0, &ref4)
     }
 }

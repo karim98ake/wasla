@@ -2,8 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Island</string>
-    <key>CFBundleDisplayName</key><string>Island</string>
+    <key>CFBundleName</key><string>Wasla</string>
+    <key>CFBundleDisplayName</key><string>Wasla</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleIdentifier</key><string>ma.karim.island</string>
     <key>CFBundleExecutable</key><string>Island</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -13,8 +14,13 @@
     <!-- no Dock icon, no menu bar: the island is the whole app -->
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSCalendarsFullAccessUsageDescription</key><string>Island kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel w ybda « Hder » m3aha.</string>
-    <key>NSCalendarsUsageDescription</key><string>Island kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel.</string>
-    <key>NSMicrophoneUsageDescription</key><string>Island kat-sme3 lik mli katclicki « Hder » bach tfhem chnou bghiti.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Wasla kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel w ybda « Hder » m3aha.</string>
+    <key>NSCalendarsUsageDescription</key><string>Wasla kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel.</string>
+    <key>NSRemindersFullAccessUsageDescription</key><string>Wasla kaydir rappels li katgoulhom b sotek, w kaybano 7ta f l-iPhone.</string>
+    <key>NSRemindersUsageDescription</key><string>Wasla kaydir rappels li katgoulhom b sotek.</string>
+    <key>NSLocationWhenInUseUsageDescription</key><string>Wasla kayl9a mdintek bach y7seb w9at salat w l-jaw. Ma kaysifet walo.</string>
+    <key>NSLocationUsageDescription</key><string>Wasla kayl9a mdintek bach y7seb w9at salat w l-jaw.</string>
+    <key>NSCameraUsageDescription</key><string>Wasla kaywerrik rassek f l-caméra (miroir) 9bel ma tdkhol l chi meet. Ma kaysjjel walo.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Wasla kat-sme3 lik mli katclicki « Hder » bach tfhem chnou bghiti.</string>
 </dict>
 </plist>

@@ -1,0 +1,6 @@
+#!/bin/zsh
+gen() { codex exec --skip-git-repo-check -s workspace-write "Use your image generation tool to create ONE wide landscape image (as wide as possible, cinematic 21:9 feel): $2. Then copy the generated image into the current directory as $1.png. Do nothing else." > $1.log 2>&1 < /dev/null; }
+gen ob-bg "a rich painterly digital illustration, view over Moroccan rooftops at blue hour, warm glowing lanterns, a minaret and palm trees in the distance, a cosy rooftop terrace with plants, cushions and a laptop and mint tea on a low table in the lower left, deep navy and teal sky with first stars, warm orange window lights, lots of detail on the sides, the upper middle area of the sky calm and darker so white text can sit on it, no text, no letters, no people" &
+gen ob-bg2 "a rich painterly digital illustration of a cosy modern Moroccan workspace at night seen wide, a big arched window with a city skyline and moon, warm lamp, zellige tiles, plants, a desk with a laptop showing colourful app icons, shelves with books and a small plant, deep blue and warm amber colours, the center area slightly darker and calm so white text can sit on it, no text, no letters, no people" &
+wait
+touch DONE5

@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9e9ee;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;color:#fff;padding:36px;width:1600px}
+h1{font:600 26px -apple-system;color:#111;margin-bottom:6px}
+p.sub{color:#666;font-size:15px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.frame{background:#fff;border-radius:22px;padding:18px 18px 22px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.frame .cap{color:#111;font-weight:600;font-size:15px;margin:0 4px 12px}
+.frame .cap span{color:#888;font-weight:400}
+.screen{position:relative;height:330px;border-radius:14px;overflow:hidden;background:url('../Resources/wall.jpg') center/cover,linear-gradient(160deg,#5b7fa8,#c9b79c)}
+.menubar{position:absolute;inset:0 0 auto 0;height:32px;background:rgba(255,255,255,.28);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;color:#111}
+.menubar b{font-weight:600}
+/* the island: grows out of the notch */
+.isl{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#000;border-radius:0 0 22px 22px}
+.isl:before,.isl:after{content:"";position:absolute;top:0;width:14px;height:14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,#000 14px)}
+.isl:before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,#000 14px)}
+.isl:after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,#000 14px)}
+.closed{width:330px;height:34px;border-radius:0 0 14px 14px;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.notchgap{width:186px}
+.cover{width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#e0743a,#5a2a8c)}
+.wave{display:flex;gap:2px;align-items:center}.wave i{width:3px;border-radius:2px;background:#8fb4ff}
+.ring{width:20px;height:20px;border-radius:50%;background:conic-gradient(#7ee0a1 0 64%,#333 0);display:grid;place-items:center}
+.ring:after{content:"";width:13px;height:13px;border-radius:50%;background:#000}
+.open{width:720px;padding:10px 14px 14px}
+.top{display:flex;align-items:center;justify-content:space-between;height:30px;margin-bottom:10px}
+.tabs{display:flex;gap:6px}
+.tabs i{width:28px;height:24px;border-radius:8px;background:#1c1c1f;display:grid;place-items:center;font-style:normal;font-size:12px;color:#aaa}
+.tabs i.on{background:#fff;color:#000}
+.tabs em{font-style:normal;font-size:13px;color:#fff;margin-left:10px;align-self:center;font-weight:600}
+.right{display:flex;gap:10px;align-items:center;font-size:12px;color:#bbb}
+.mic{display:flex;align-items:center;gap:6px;background:#2a0f12;color:#ff6b6b;padding:4px 10px;border-radius:99px;font-weight:600}
+.mic:before{content:"";width:7px;height:7px;border-radius:9px;background:#ff4d4d}
+.card{background:#141416;border-radius:16px;padding:12px}
+.row{display:flex;gap:10px}
+.muted{color:#8a8a90;font-size:12px}
+.big{font-size:17px;font-weight:600}
+.bar{height:4px;border-radius:4px;background:#2a2a2e;position:relative;margin:10px 0 6px}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#e0743a}
+.ctrls{display:flex;justify-content:center;gap:26px;font-size:16px;color:#ddd;margin-top:6px}
+.lyr{font-size:14px;font-weight:600;line-height:1.3}
+.lyr small{display:block;color:#777;font-weight:500;margin-top:6px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#232326;font-size:12px;color:#ddd}
+.col{display:flex;flex-direction:column;gap:8px}
+.tool{border-radius:16px;padding:12px;height:178px;color:#fff}
+.chip{background:rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;font-size:11.5px;margin-top:6px}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.2);border-radius:99px;padding:3px;font-size:11px;margin-top:6px}
+.seg span{padding:3px 8px;border-radius:99px}.seg span.on{background:#fff;color:#000}
+.clip{display:flex;align-items:center;gap:8px;background:#1b1b1e;border-radius:10px;padding:8px 10px;font-size:12.5px}
+.sw{width:14px;height:14px;border-radius:4px}
+.drop{border:1.5px dashed #3a3a40;border-radius:14px;display:grid;place-items:center;color:#777;font-size:12px;text-align:center}
+.file{width:62px;text-align:center;font-size:10.5px;color:#bbb}
+.file div{width:46px;height:54px;margin:0 auto 4px;border-radius:8px;background:#2b2b30}
+.sess{display:flex;align-items:center;gap:10px;background:#141416;border-radius:12px;padding:9px 12px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:8px}
+.btn{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.salat{display:flex;justify-content:space-between;background:#141416;border-radius:14px;padding:10px 14px}
+.salat div{text-align:center;font-size:11px;color:#888}.salat div b{display:block;color:#fff;font-size:15px;margin-top:2px}
+.salat div.now b{color:#7ee0a1}
+.ar{font-family:"Geeza Pro","Al Bayan",serif;direction:rtl;font-size:18px;line-height:1.6}
+.legend{margin-top:26px;background:#fff;border-radius:22px;padding:22px 26px;color:#222;font-size:14px;line-height:1.55;columns:2;column-gap:40px}
+.legend b{font-weight:600}
+</style></head><body>
+<h1>Island v6 — f l-notch (key frames, ma tbnach ba9i)</h1>
+<p class="sub">Nefs l-isti3mal dyal WinFloat: fermée = ghir notch kbira chwiya · survol = kat-tfte7 l-te7t b spring · 5 onglets f l-fou9 · Hder dima f l-limn.</p>
+<div class="grid">
+
+<!-- A closed -->
+<div class="frame"><div class="cap">A · Fermée <span>— ghir l-ajniha: player / session khddama 3la l-isser, Claude % 3la l-limn</span></div>
+<div class="screen"><div class="menubar"><span><b></b> &nbsp; Antigravity &nbsp; File &nbsp; Edit</span><span>Sam. 13 déc. 10:42</span></div>
+<div class="isl closed"><span style="display:flex;gap:8px;align-items:center"><span class="cover"></span><span class="wave"><i style="height:8px"></i><i style="height:13px"></i><i style="height:6px"></i><i style="height:11px"></i></span></span><span class="notchgap"></span><span style="display:flex;gap:8px;align-items:center;font-size:12px;color:#7ee0a1;font-weight:600;white-space:nowrap">Dohr 1:58<span class="ring"></span></span></div>
+</div></div>
+
+<!-- B home -->
+<div class="frame"><div class="cap">B · Accueil <span>— widgets li katkhtar w katjerrhom (Personnaliser)</span></div>
+<div class="screen"><div class="menubar"><span><b></b> &nbsp; Antigravity</span><span>10:42</span></div>
+<div class="isl open"><div class="top"><div class="tabs"><i class="on">⌂</i><i>⧉</i><i>▦</i><i>◎</i><i>☾</i></div><div class="right"><span class="mic">Hder</span><span>82 %</span><span>⚙︎</span></div></div>
+<div class="row">
+ <div class="card" style="flex:1.45;display:flex;gap:12px;background:linear-gradient(90deg,#2a160c,#141416 70%)"><div style="flex:1"><div style="display:flex;gap:10px;align-items:center"><div class="cover" style="width:46px;height:46px;border-radius:10px"></div><div><div class="big">Ignite</div><div class="muted">K-391</div></div></div><div class="bar"><b style="width:18%"></b></div><div class="ctrls">⏮ &nbsp;⏸&nbsp; ⏭</div></div><div class="lyr" style="width:170px;border-left:1px solid #2a2a2e;padding-left:12px">Let the darkness lead us into the light<small>Let our dreams get lost…</small></div></div>
+ <div class="col" style="width:180px"><div class="card"><div class="muted">Salat jaya</div><div class="big" style="color:#7ee0a1">Dohr · 1:58</div><div class="muted">12:40</div></div><div class="card" style="display:flex;gap:10px;align-items:center"><span class="ring" style="width:30px;height:30px"></span><div><div class="big">64 %</div><div class="muted">Claude · semaine</div></div></div></div>
+</div></div></div></div>
+
+<!-- C tools -->
+<div class="frame"><div class="cap">C · Outils <span>— Tâches · Focus/Minuteur/Alarme · Notes · Agenda (kif WinFloat)</span></div>
+<div class="screen"><div class="menubar"><span><b></b></span><span>10:42</span></div>
+<div class="isl open"><div class="top"><div class="tabs"><i>⌂</i><i>⧉</i><i class="on">▦</i><i>◎</i><i>☾</i><em>Samedi 13 décembre</em></div><div class="right"><span class="mic">Hder</span><span>CPU 12 %</span><span>⚙︎</span></div></div>
+<div class="row">
+ <div class="tool" style="flex:1;background:#2f6fe0"><b>Tâches</b><div class="chip">Pay · vidéo LinkedIn</div><div class="chip">Store · spy watchdog</div><div class="chip">+ Tâche</div></div>
+ <div class="tool" style="flex:1;background:#7b4be0;text-align:center"><div class="seg"><span class="on">Focus</span><span>Minuteur</span><span>Alarme</span></div><div style="font:600 36px ui-monospace;margin-top:18px">25:00</div><div class="chip" style="display:inline-block;padding:6px 18px">Bda</div></div>
+ <div class="tool" style="flex:1;background:#e07a2f"><b>Notes</b><div class="muted" style="color:#ffe2c9">13 déc.</div><div style="font-size:12px;margin-top:8px;opacity:.9">Ne9ra l-mp3 men Pixabay…</div></div>
+ <div class="tool" style="flex:1;background:#d9447a"><b>Agenda</b><div class="chip">11:00 Badr · Meet</div><div class="chip">15:30 Zakaria</div></div>
+</div></div></div></div>
+
+<!-- D tray -->
+<div class="frame"><div class="cap">D · Plateau <span>— historique dyal copier (texte, couleurs, liens, images) + fichiers t7tthom w tjerrhom</span></div>
+<div class="screen"><div class="menubar"><span><b></b></span><span>10:42</span></div>
+<div class="isl open"><div class="top"><div class="tabs"><i>⌂</i><i class="on">⧉</i><i>▦</i><i>◎</i><i>☾</i></div><div class="right"><span class="pill">⌕ Qelleb</span><span class="mic">Hder</span><span>⚙︎</span></div></div>
+<div class="row">
+ <div class="col" style="flex:1.2"><div style="display:flex;gap:6px"><span class="pill" style="background:#fff;color:#000">Kolchi</span><span class="pill">Texte</span><span class="pill">Liens</span><span class="pill">Images</span><span class="pill">Couleurs</span></div>
+ <div class="clip"><span class="sw" style="background:#5143D9"></span>#5143D9</div><div class="clip">🔗 pay.adpromax.com/fr</div><div class="clip">npx remotion render src/index.ts Film…</div></div>
+ <div style="flex:1;display:flex;gap:10px"><div class="drop" style="flex:1">Lo7 hna chi fichier<br>w jerro mnin ma bghiti</div><div class="file"><div></div>film.mp4</div><div class="file"><div></div>kf-A2.png</div></div>
+</div></div></div></div>
+
+<!-- E agents -->
+<div class="frame"><div class="cap">E · Agents <span>— sessions Claude + jaweb l-permissions mn hna (li 3ndna deja)</span></div>
+<div class="screen"><div class="menubar"><span><b></b></span><span>10:42</span></div>
+<div class="isl open"><div class="top"><div class="tabs"><i>⌂</i><i>⧉</i><i>▦</i><i class="on">◎</i><i>☾</i><em>3 sessions</em></div><div class="right"><span class="mic">Hder</span><span>⚙︎</span></div></div>
+<div class="col">
+ <div class="sess"><span class="dot" style="background:#ffb340"></span><b>store</b><span class="muted" style="flex:1">kaytsenna: Bash · git push origin spy-fix</span><span class="btn" style="background:#fff;color:#000">Allow</span><span class="btn" style="background:#2a2a2e">Deny</span></div>
+ <div class="sess"><span class="dot" style="background:#7ee0a1"></span><b>adpromaxpay</b><span class="muted" style="flex:1">khddam · vidéo LinkedIn — render Film</span><span class="muted">2 min</span></div>
+ <div class="sess"><span class="dot" style="background:#8fb4ff"></span><b>cockpit</b><span class="muted" style="flex:1">kaysowlek: « nzid l-agent Vidéos? »</span><span class="muted">7el</span></div>
+</div></div></div></div>
+
+<!-- F deen -->
+<div class="frame"><div class="cap">F · Dîn <span>— Salat · Quran (khatma) · Adhkar · Défis (kolchi li 3ndna)</span></div>
+<div class="screen"><div class="menubar"><span><b></b></span><span>10:42</span></div>
+<div class="isl open"><div class="top"><div class="tabs"><i>⌂</i><i>⧉</i><i>▦</i><i>◎</i><i class="on">☾</i></div><div class="right"><span class="mic">Hder</span><span>⚙︎</span></div></div>
+<div class="salat"><div>Fajr<b>06:49</b></div><div>Chourou9<b>08:20</b></div><div class="now">Dohr<b>12:40</b></div><div>3asr<b>15:15</b></div><div>Maghrib<b>17:38</b></div><div>3icha<b>19:01</b></div></div>
+<div class="row" style="margin-top:8px">
+ <div class="card" style="flex:1.4"><div class="muted">Khatma · page 212</div><div class="ar">وَلَقَدْ يَسَّرْنَا الْقُرْءَانَ لِلذِّكْرِ</div><span class="pill">+1 page</span></div>
+ <div class="card" style="flex:1"><div class="muted">Adhkar s-sbah</div><div class="big">12 / 24</div><span class="pill">9ra</span></div>
+ <div class="card" style="flex:1"><div class="muted">Défis</div><div class="big">4 / 6</div><div class="muted">streak 3 j</div></div>
+</div></div></div></div>
+</div>
+
+<div class="legend">
+<b>Jdid men WinFloat (ma 3ndnach):</b><br>
+• Paroles live m3a l-player (LRCLIB, bla clé)<br>
+• Historique dyal copier + plateau dyal fichiers (drag in / out)<br>
+• Focus · Minuteur · Alarme (l-island katgolik melli ysali)<br>
+• Notes rapides + Agenda d l-youm (EventKit li 3ndna)<br>
+• Traduction (Apple Translation, offline)<br>
+• Caméra-miroir (chouf rassek 9bel meet)<br>
+• Météo (Open-Meteo, bla clé) · Batterie % · CPU/RAM<br>
+• Raccourcis clavier (⌃Espace yfte7, skip, minuteur…)<br>
+• Personnaliser l-accueil (khtar widgets w jerrhom)<br>
+• 4 niveaux d'animation: Best / Balanced / Light / Still · thème clair/sombre<br><br>
+<b>Li 3ndna w ghadi yb9a, mrteb f onglets:</b><br>
+Accueil = player, salat jaya, Claude % · Agents = sessions + Allow/Deny · Dîn = salat, Quran, adhkar, défis, rappels · Hder = bouton dima f l-fou9 (dictée ⌃⌥D tb9a) · Board Kanban kayt7el men « Tâches ».<br><br>
+<b>Ma ghadich ndir:</b> Volume mixer par app — macOS ma kay3tihach bla driver audio (khass n9ad driver, ngolhalek 9bel).
+</div>
+</body></html>

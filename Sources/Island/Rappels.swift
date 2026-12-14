@@ -36,6 +36,8 @@ enum Rappels {
         for h in stride(from: 9, through: 21, by: 2) {
             out.append(Rappel(id: "tahfiz-\(h)", kind: .tahfiz, start: at(h, 30), end: at(h + 2), title: "Tahfiz"))
         }
+        // the faith-only reminders follow the onboarding choice
+        if !Prefs.muslimNow { out.removeAll { [.adhkarSabah, .adhkarMasa, .quran].contains($0.kind) } }
         return out.sorted { $0.start < $1.start }
     }
 
@@ -94,6 +96,7 @@ enum Rappels {
     static func tahfizText(for r: Rappel) -> String {
         let doy = Calendar.current.ordinality(of: .day, in: .year, for: r.start) ?? 0
         let slot = Int(r.id.split(separator: "-").last ?? "") ?? 0
-        return tahfiz[(doy * 7 + slot) % tahfiz.count]
+        let pool = Prefs.muslimNow ? tahfiz : tahfiz.filter { !["Niyya", "Bismillah", "Ajr"].contains(where: $0.contains) }
+        return pool[(doy * 7 + slot) % pool.count]
     }
 }

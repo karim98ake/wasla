@@ -210,7 +210,7 @@ struct KanbanView: View {
             Text(s).font(.system(size: 12, weight: on ? .semibold : .regular)).foregroundStyle(on ? .white : K.gray2)
                 .padding(.horizontal, 10).frame(height: 26)
                 .background(on ? Color(white: 0.2) : .clear, in: RoundedRectangle(cornerRadius: 7))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
     func pill(_ s: String, symbol: String? = nil, filled: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -221,7 +221,7 @@ struct KanbanView: View {
             .padding(.horizontal, 12).frame(height: 30)
             .background(filled ? Color.white : Color(white: 0.13), in: RoundedRectangle(cornerRadius: 8))
             .foregroundStyle(filled ? .black : .white)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
 
     static func days(_ day: String, _ now: Date) -> Int {

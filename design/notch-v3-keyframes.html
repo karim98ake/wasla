@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1012;--bone:#F1ECE3;--paper:#FBF9F5;--hawk:#D7321F;--dune:#C9A27A;--slate:#3A3F47;--mute:#8A857C;--line:#E4DED3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d4cb;font-family:"General Sans",system-ui;color:var(--ink);padding:40px;width:1700px}
+.mono{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+h1.sheet{font-weight:400;font-size:44px;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--slate);font-size:15px;margin-bottom:28px;max-width:900px}
+.frame{position:relative;border-radius:18px;overflow:hidden;margin-bottom:34px;background:url(../Resources/Art/sky-day.jpg) center bottom/cover}
+.frame.night{background-image:url(../Resources/Art/sky-night.jpg)}
+.bar{height:34px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+.night .bar{background:rgba(0,0,0,.35)}
+.label{position:absolute;left:18px;bottom:14px;background:var(--paper);border-radius:10px;padding:8px 12px;font-size:13px;max-width:520px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.label b{font-weight:600}
+/* closed pill */
+.pillrow{display:flex;gap:40px;justify-content:center;padding:0 0 40px}
+.pill{position:relative;height:34px;background:#000;border-radius:0 0 16px 16px;display:flex;align-items:center;color:#fff}
+.pill:before,.pill:after{content:"";position:absolute;top:0;width:14px;height:14px}
+.pill:before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 14px,#000 14.5px)}
+.pill:after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 14px,#000 14.5px)}
+.wing{width:150px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;font-weight:600}
+.wing.r{justify-content:flex-end}
+.cam{width:190px;height:34px}
+.art{width:20px;height:20px;border-radius:5px;background:linear-gradient(135deg,#7b5130,#e1a35f)}
+.bars{display:flex;gap:2px;align-items:center}.bars i{width:3px;border-radius:2px;background:var(--hawk)}
+.ring{width:16px;height:16px;border-radius:50%;background:conic-gradient(#4ade80 0 30%,#333 0)}
+.ring:after{content:"";display:block;width:10px;height:10px;margin:3px;border-radius:50%;background:#000}
+.cat{position:absolute;right:-34px;top:2px;height:28px;image-rendering:pixelated}
+.rec{color:#ff4d3d;display:flex;gap:6px;align-items:center}.rec i{width:8px;height:8px;border-radius:50%;background:#ff4d3d;box-shadow:0 0 0 4px rgba(255,77,61,.25)}
+/* open panel */
+.panel{position:relative;margin:0 auto 60px;width:1060px;background:#000;border-radius:0 0 34px 34px;padding:44px 12px 12px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.panel:before,.panel:after{content:"";position:absolute;top:0;width:18px;height:18px}
+.panel:before{left:-18px;background:radial-gradient(circle at 0 100%,transparent 18px,#000 18.5px)}
+.panel:after{right:-18px;background:radial-gradient(circle at 100% 100%,transparent 18px,#000 18.5px)}
+.strip{position:absolute;top:8px;left:24px;right:24px;display:flex;justify-content:space-between;color:#fff;font-size:12.5px;font-weight:600;opacity:.9}
+.strip span{display:flex;gap:10px;align-items:center}
+.sheetin{display:flex;background:var(--bone);border-radius:24px;overflow:hidden;height:440px}
+.night .sheetin{background:#17181b;color:#EDE8DF}
+.side{width:210px;padding:16px 12px;background:var(--bone);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.night .side{background:#131416;border-color:#26282c}
+.side .who{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+.logo img{height:24px;image-rendering:pixelated}
+.who b{font-size:15px;font-weight:600;display:block}.who small{font-size:11px;color:var(--mute)}
+.item{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;border-radius:10px;font-size:14px;font-weight:500;color:var(--slate)}
+.night .item{color:#a9a49b}
+.item .th{width:22px;height:22px;border-radius:6px;background-size:cover;background-position:center;flex:none}
+.item.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.05);font-weight:600}
+.night .item.on{background:#24262a;color:#fff}
+.item .k{margin-left:auto;font-family:"Geist Mono";font-size:10.5px;color:var(--mute)}
+.side .foot{margin-top:auto;display:flex;background:#e7e1d6;border-radius:10px;padding:3px}
+.night .side .foot{background:#1e2023}
+.foot span{flex:1;text-align:center;font-size:12px;padding:6px;border-radius:8px}
+.foot span.on{background:var(--paper);font-weight:600}
+.night .foot span.on{background:#2b2d31;color:#fff}
+.main{flex:1;padding:22px 26px;display:flex;flex-direction:column;gap:16px;position:relative}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.head h2{font-weight:400;font-size:46px;letter-spacing:-.03em;line-height:1}
+.head p{max-width:300px;font-size:12.5px;color:var(--mute);text-align:right;line-height:1.45}
+.grid{display:grid;gap:14px;flex:1;min-height:0}
+.card{background:var(--paper);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 30px rgba(60,40,20,.06);position:relative;overflow:hidden}
+.night .card{background:#202226}
+.card h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.big{font-family:"General Sans";font-weight:600;letter-spacing:-.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:99px;background:#ece6db;font-size:12.5px;font-weight:600}
+.night .chip{background:#2b2d31}
+.chip.red{background:var(--hawk);color:#fff}
+.chip.ink{background:var(--ink);color:#fff}
+.btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ece6db;font-size:14px}
+.btn.ink{background:var(--ink);color:#fff;width:48px;height:48px}
+.row{display:flex;gap:8px;align-items:center}
+.bar2{height:4px;border-radius:2px;background:#e3dccf;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--hawk)}
+.pr{display:flex;justify-content:space-between;text-align:center}
+.pr div{font-size:11.5px;color:var(--mute)}.pr b{display:block;font-family:"Geist Mono";font-size:17px;color:var(--ink);font-weight:500;margin-top:2px}
+.pr .now b{color:var(--hawk)}
+.night .pr b{color:#EDE8DF}
+.sprite{position:absolute;image-rendering:pixelated;pointer-events:none}
+.file{width:132px}
+.file .im{height:96px;border-radius:12px;background-size:cover;background-position:center}
+.file .n{font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .m{display:flex;gap:6px;align-items:center;margin-top:3px}
+.tag{font-family:"Geist Mono";font-size:10px;background:#ece6db;border-radius:5px;padding:2px 5px}
+.menu{position:absolute;background:var(--paper);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;width:170px;font-size:13px}
+.menu div{padding:7px 10px;border-radius:8px}.menu div.h{background:var(--hawk);color:#fff}
+.ar{font-family:"Amiri",serif;direction:rtl;text-align:center}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}
+.note{background:var(--paper);border-radius:14px;padding:16px;font-size:13.5px;line-height:1.5}
+.note b{display:block;margin-bottom:4px}
+</style></head><body>
+<div class="mono">Island · notch v3 · key frames · 13 déc. 2026</div>
+<h1 class="sheet">Island, à la manière du kit</h1>
+<p class="sub">Inspiré de ton kit (Red Hawk / ember): fond bone, menu en mots avec une petite image par rubrique, grands titres fins, cartes papier, rouge hawk pour l'action. Tu ne devines plus les icônes: chaque rubrique a son nom.</p>
+
+<!-- 1 closed -->
+<div class="frame"><div class="bar"></div>
+  <div style="height:22px"></div>
+  <div class="pillrow">
+    <div class="pill"><div class="wing"><div class="art"></div><div class="bars"><i style="height:8px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:5px"></i></div></div><div class="cam"></div><div class="wing r"><span style="color:#F5C76A">Fajr</span><span class="mono" style="color:#fff;font-size:12px">7h29</span><div class="ring"></div></div><img class="cat" src="../Resources/Art/cat.png"></div>
+    <div class="pill"><div class="wing"><span class="rec"><i></i><span class="mono" style="color:#ff4d3d;font-size:12px">01:42</span></span></div><div class="cam"></div><div class="wing r"><span style="color:#F5C76A">Dohr</span><span class="mono" style="color:#fff;font-size:12px">2h10</span><div class="ring"></div></div></div>
+  </div>
+  <div style="height:70px"></div>
+  <div class="label"><b>1 · Fermé.</b> Les deux côtés ont la même largeur (150 px), donc le vide tombe pile sous la caméra: « Fajr » se lit entier. Le chat marche quand Claude travaille, dort sinon. Rouge = enregistrement (clic pour arrêter).</div>
+</div>
+
+<!-- 2 Accueil -->
+<div class="frame" style="padding-bottom:70px"><div class="bar"></div>
+  <div class="panel">
+    <div class="strip"><span>☀ 18° Rabat</span><span>🔋 22 % · <span style="color:#ff6a5a">● Hder</span></span></div>
+    <div class="sheetin">
+      <div class="side">
+        <div class="who"><div class="logo"><img src="../Resources/Art/cat.png"></div><div><b>Island</b><small>samedi 13 déc.</small></div></div>
+        <div class="item on"><span class="th" style="background-image:url(../Resources/Art/sky-day.jpg)"></span>Accueil</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#f1d3a9,#d7321f)"></span>Presse-papiers<span class="k">⌃⇧V</span></div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#c9a27a,#3a3f47)"></span>Fichiers</div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/tea.png);background-color:#e9dcc6;background-size:contain;background-repeat:no-repeat"></span>Outils</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#3a3f47,#0f1012)"></span>Caméra & son</div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/bird.png);background-color:#dfe7ef;background-size:contain;background-repeat:no-repeat"></span>Agents<span class="k">2</span></div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/quran-frame.jpg)"></span>Qur'an</div>
+        <div class="item"><span class="th" style="background:#d9d3c8"></span>Réglages</div>
+        <div class="foot"><span class="on">☀ Clair</span><span>☾ Sombre</span></div>
+      </div>
+      <div class="main">
+        <div class="head"><h2>Accueil</h2><p>Ce qui joue, la prochaine prière et Claude. Survole une carte pour le détail.</p></div>
+        <div class="grid" style="grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr">
+          <div class="card" style="grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between">
+            <div class="row" style="gap:14px"><div style="width:92px;height:92px;border-radius:16px;background:linear-gradient(135deg,#7b5130,#e1a35f)"></div><div><div class="mono">En lecture · Spotify</div><div class="big" style="font-size:26px;line-height:1.05;margin-top:4px">Sabr</div><div style="color:var(--mute);font-size:13px">Hamza Namira</div></div></div>
+            <div style="font-size:14.5px;line-height:1.6"><div style="color:var(--mute)">wa ana b9it nstanna</div><div style="font-weight:600;font-size:17px">el-sabr mfta7 el-faraj</div><div style="color:var(--mute)">w l-layl ghadi ydouz</div></div>
+            <div><div class="bar2"><i style="width:42%"></i></div><div class="row" style="justify-content:space-between;margin-top:12px"><span class="mono">1:32</span><div class="row"><div class="btn">⏮</div><div class="btn ink">❚❚</div><div class="btn">⏭</div></div><span class="mono">3:48</span></div></div>
+          </div>
+          <div class="card" style="background:linear-gradient(180deg,rgba(15,16,18,.55),rgba(15,16,18,.15)),url(../Resources/Art/sky-day.jpg) center 80%/cover;color:#fff;display:flex;flex-direction:column;justify-content:space-between">
+            <div class="mono" style="color:#fff;opacity:.85">Prochaine prière</div>
+            <div class="row" style="justify-content:space-between;align-items:flex-end"><div class="big" style="font-size:40px">Fajr</div><div class="mono" style="color:#fff;font-size:15px">dans 7h29 · 06:41</div></div>
+          </div>
+          <div class="card"><div class="row" style="justify-content:space-between"><div><div class="mono">Claude · 5 h</div><div class="big" style="font-size:34px">11 %</div><div style="font-size:12.5px;color:var(--mute)">2 sessions travaillent</div></div><div style="width:70px;height:70px;border-radius:50%;background:conic-gradient(var(--hawk) 0 11%,#ece6db 0);display:grid;place-items:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--paper)"></div></div></div></div>
+        </div>
+        <img class="sprite" src="../Resources/Art/cat.png" style="height:46px;right:30px;bottom:-6px">
+      </div>
+    </div>
+  </div>
+  <div class="label"><b>2 · Ouvert.</b> Menu en mots à gauche (comme le kit). Au clic, la pastille blanche glisse vers la rubrique (ressort 0,45 s) et le contenu monte de 8 px en fondu. Les images de fond ne prennent jamais les clics.</div>
+</div>
+
+<!-- 3 Fichiers -->
+<div class="frame" style="padding-bottom:70px"><div class="bar"></div>
+  <div class="panel">
+    <div class="strip"><span>☀ 18° Rabat</span><span>🔋 22 %</span></div>
+    <div class="sheetin">
+      <div class="side">
+        <div class="who"><div class="logo"><img src="../Resources/Art/cat.png"></div><div><b>Island</b><small>samedi 13 déc.</small></div></div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/sky-day.jpg)"></span>Accueil</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#f1d3a9,#d7321f)"></span>Presse-papiers</div>
+        <div class="item on"><span class="th" style="background:linear-gradient(135deg,#c9a27a,#3a3f47)"></span>Fichiers<span class="k">4</span></div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/tea.png);background-color:#e9dcc6;background-size:contain;background-repeat:no-repeat"></span>Outils</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#3a3f47,#0f1012)"></span>Caméra & son</div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/bird.png);background-color:#dfe7ef;background-size:contain;background-repeat:no-repeat"></span>Agents</div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/quran-frame.jpg)"></span>Qur'an</div>
+        <div class="item"><span class="th" style="background:#d9d3c8"></span>Réglages</div>
+        <div class="foot"><span class="on">☀ Clair</span><span>☾ Sombre</span></div>
+      </div>
+      <div class="main">
+        <div class="head"><h2>Fichiers</h2><p>Glisse un fichier sur l'île ou fais ⌘V. Clic = choisir, double-clic = ouvrir, glisse-le dehors pour l'utiliser.</p></div>
+        <div class="grid" style="grid-template-columns:250px 1fr">
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <div class="mono">Capture</div>
+            <div class="row"><div class="chip" style="flex:1;justify-content:center;height:62px;flex-direction:column;border-radius:14px">⛶<span>Zone</span></div><div class="chip" style="flex:1;justify-content:center;height:62px;flex-direction:column;border-radius:14px">▭<span>Fenêtre</span></div><div class="chip" style="flex:1;justify-content:center;height:62px;flex-direction:column;border-radius:14px">🖥<span>Écran</span></div></div>
+            <div class="chip red" style="height:44px;border-radius:14px">● Enregistrer l'écran</div>
+            <div class="chip" style="align-self:flex-start">🎙 Avec micro</div>
+            <div class="mono" style="margin-top:auto">→ ~/Pictures/Island</div>
+          </div>
+          <div class="card">
+            <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="mono">Plateau · 4</div><div class="row"><span class="chip ink">PDF (2 images)</span><span class="chip">Coller</span><span class="chip">Vider</span></div></div>
+            <div class="row" style="gap:12px;align-items:flex-start">
+              <div class="file"><div class="im" style="background-image:url(../Resources/Art/sky-day.jpg);outline:2.5px solid var(--hawk)"></div><div class="n">Capture 22.25.png</div><div class="m"><span class="tag">PNG</span><span class="mono">1,2 Mo</span></div></div>
+              <div class="file"><div class="im" style="background-image:url(../Resources/Art/quran-frame.jpg)"></div><div class="n">photo-produit.jpg</div><div class="m"><span class="tag">JPG</span><span class="mono">840 Ko</span></div></div>
+              <div class="file"><div class="im" style="background:#2b2d31;display:grid;place-items:center;color:#fff">▶</div><div class="n">Capture 22.31.mov</div><div class="m"><span class="tag">MOV</span><span class="mono">38 Mo</span></div></div>
+              <div class="file"><div class="im" style="background:#ece6db;display:grid;place-items:center;font-weight:700;color:var(--hawk)">PDF</div><div class="n">facture-déc.pdf</div><div class="m"><span class="tag">PDF</span><span class="mono">210 Ko</span></div></div>
+            </div>
+            <div class="menu" style="left:160px;top:120px"><div class="mono" style="padding:4px 10px">Convertir en</div><div>PNG</div><div class="h">WebP</div><div>HEIC</div><div>PDF</div><div>−50 %</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="label"><b>3 · Fichiers.</b> Capture à gauche, plateau à droite. Clic droit ou « Convertir » ouvre le menu; le nouveau fichier arrive dans le plateau avec un petit rebond.</div>
+</div>
+
+<!-- 4 Qur'an + adhkar, night -->
+<div class="frame night" style="padding-bottom:70px"><div class="bar"></div>
+  <div class="panel">
+    <div class="strip"><span>☾ 12° Rabat</span><span>🔋 22 %</span></div>
+    <div class="sheetin">
+      <div class="side">
+        <div class="who"><div class="logo"><img src="../Resources/Art/cat-sleep.png"></div><div><b>Island</b><small>samedi 13 déc.</small></div></div>
+        <div class="item"><span class="th" style="background-image:url(../Resources/Art/sky-night.jpg)"></span>Accueil</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#f1d3a9,#d7321f)"></span>Presse-papiers</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#c9a27a,#3a3f47)"></span>Fichiers</div>
+        <div class="item"><span class="th" style="background:#3a3f47"></span>Outils</div>
+        <div class="item"><span class="th" style="background:linear-gradient(135deg,#3a3f47,#0f1012)"></span>Caméra & son</div>
+        <div class="item"><span class="th" style="background:#2b3a4a"></span>Agents</div>
+        <div class="item on"><span class="th" style="background-image:url(../Resources/Art/quran-frame.jpg)"></span>Qur'an</div>
+        <div class="item"><span class="th" style="background:#2b2d31"></span>Réglages</div>
+        <div class="foot"><span>☀ Clair</span><span class="on">☾ Sombre</span></div>
+      </div>
+      <div class="main" style="padding:16px">
+        <div class="card" style="flex:1;background:#FBF4E2 url(../Resources/Art/quran-frame.jpg) center/100% 100%;color:#1c2926;padding:26px 70px;display:flex;flex-direction:column;justify-content:space-between">
+          <div class="row" style="justify-content:space-between"><span style="color:#215a4a;font-weight:600">☀ Adhkar du matin</span><span class="mono" style="color:#7a6638">7 / 26</span></div>
+          <div class="ar" style="font-size:30px;line-height:1.9">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ</div>
+          <div class="ar" style="font-size:16px;color:#7a6638">مَرَّةٌ وَاحِدَةٌ</div>
+          <div class="row" style="justify-content:space-between"><span class="chip" style="background:#efe5cf;color:#215a4a">Fermer</span><div style="width:76px;height:76px;border-radius:50%;background:#215a4a;color:#fff;display:grid;place-items:center;font-family:'Geist Mono';font-size:18px;box-shadow:0 0 0 6px rgba(33,90,74,.15)">0/1</div><span class="chip" style="background:#215a4a;color:#fff">Suivant ›</span></div>
+        </div>
+        <img class="sprite" src="../Resources/Art/lantern.png" style="height:72px;left:-8px;bottom:-4px">
+      </div>
+    </div>
+  </div>
+  <div class="label"><b>4 · Qur'an la nuit.</b> Thème sombre automatique après Maghrib; la page du Qur'an et des adhkar reste ivoire, grande, au centre. Le compteur se remplit en anneau à chaque clic.</div>
+</div>
+
+<div class="notes">
+  <div class="note"><b>Animations</b>Ouverture: l'île grandit depuis la caméra (ressort 0,5 s, rebond léger). Menu: pastille qui glisse. Contenu: fondu + 8 px. Fichier ajouté: rebond. Chat: marche/dort.</div>
+  <div class="note"><b>Clics</b>Les fonds (pochette floue, ciel, cadre) ne prennent plus les clics: c'était eux qui bloquaient les onglets en Accueil.</div>
+  <div class="note"><b>Polices</b>General Sans (texte), Cabinet Grotesk (grands chiffres), Geist Mono (petites étiquettes) comme ton kit. Il faut les télécharger dans l'app (gratuites, Fontshare + Google).</div>
+</div>
+</body></html>

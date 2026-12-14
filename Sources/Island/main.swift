@@ -2,6 +2,50 @@ import AppKit
 import SwiftUI
 import Combine
 
+// `Island --render-notch <closed|home|clip|tools|cam|agents|quran|settings> <out.png>` draws the notch island
+// over the day sky, off screen (checks it without touching the island he is using).
+if CommandLine.arguments.dropFirst().first == "--render-notch", CommandLine.arguments.count > 3 {
+    let a = CommandLine.arguments
+    MainActor.assumeIsolated {
+        Quran.registerFont(); Fonts.register(); Render.still = true
+        let m = Model(), ui = NotchUI()
+        ui.notch = CGSize(width: 185, height: 32); ui.menuBar = 24
+        if let lang = ProcessInfo.processInfo.environment["ISLAND_LANG"].flatMap(Prefs.Lang.init(rawValue:)) { Prefs.shared.lang = lang }
+        if a[2].hasPrefix("onboard") {
+            Prefs.shared.onboarded = false
+            Onboarding.shared.step = Onboarding.Step(rawValue: Int(a[2].dropFirst(7)) ?? 0) ?? .welcome
+            Onboarding.shared.goals = ["sport", "focus"]
+        } else if a[2].hasPrefix("adhkar") {
+            m.reader = AdhkarReader(sabah: true, index: Int(a[2].dropFirst(6)) ?? 0, counted: 1)
+            m.alert = Alert(kind: .adhkar, block: .rappels, text: "Adhkar s-sbah")
+        } else if a[2].hasPrefix("smart:") {
+            ui.open = false; SmartClip.shared.copied(String(a[2].dropFirst(6)))
+        } else if a[2] == "copilot" {
+            let c = Copilot.shared
+            c.active = true; c.showing = true; c.ready = true; c.project = .init(path: "/x/adpromax-store"); c.topic = "Paiement COD et livraison"
+            c.answer = "Oui: la commande passe en « confirmée » quand le livreur scanne, c'est dans orders/confirm.ts. Le délai est 48 h."
+            c.ask = ["Chkoun ghadi ytesti l-flow dyal l-annulation?", "Wach l-livreur 3ndo l'app wla ghir SMS?", "Ch7al mn commande f nhar kat9leb?"]
+            c.follow = ["Wach bghiti nzidou relance WhatsApp automatique?"]; c.lastSeconds = 2.4
+            m.hder.lines = [HderLine(id: 1, at: 0, lang: "fr", text: "Bon, on commence par le paiement à la livraison.", who: "moi"),
+                            HderLine(id: 2, at: 4, lang: "ar", text: "Wach l-commande katwelli confirmée mnin l-livreur kayscanni?", who: "autre")]
+        } else if a[2] == "closed" { ui.open = false } else { ui.open = true; ui.tab = NotchUI.Tab(rawValue: a[2]) ?? .home }
+        let size = CGSize(width: 1320, height: a[2] == "closed" ? 160 : a[2].hasPrefix("smart:") ? 260 : 700)
+        let v = ZStack(alignment: .top) {
+            // ISLAND_CLEAR=1: transparent picture of the island alone (landing page, kit)
+            if ProcessInfo.processInfo.environment["ISLAND_CLEAR"] == nil {
+                Art.backdrop("sky-day.jpg").frame(width: size.width, height: size.height, alignment: .bottom).clipped()
+                Color.white.opacity(0.22).frame(height: 24).frame(maxHeight: .infinity, alignment: .top)
+            }
+            NotchRoot(m: m, ui: ui, size: size)
+        }.frame(width: size.width, height: size.height)
+        let r = ImageRenderer(content: v)
+        r.scale = 2
+        if let tiff = r.nsImage?.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: a[3]))
+        }
+    }
+    exit(0)
+}
 // `Island --render <block> <out.png>` draws one pane to a picture and quits (checks a pane
 // without touching the island he is using).
 if CommandLine.arguments.dropFirst().first == "--render", CommandLine.arguments.count > 3 {
@@ -138,12 +182,35 @@ final class IslandHost: NSHostingView<IslandView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+/// The notch island's window: like IslandPanel, but it may take the keyboard (search, notes, + tâche)
+/// without bringing the app forward.
+final class NotchPanel: NSPanel {
+    init(_ view: NSView) {
+        super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        contentView = view
+        isOpaque = false; backgroundColor = .clear; hasShadow = false; animationBehavior = .none
+        level = .statusBar + 1
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        isMovable = false; hidesOnDeactivate = false; becomesKeyOnlyIfNeeded = true
+        acceptsMouseMovedEvents = true; ignoresMouseEvents = true
+    }
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+final class NotchHost: NSHostingView<NotchRoot> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = Model()
     var panel: IslandPanel!
     var host: IslandHost!
     var board: NSWindow?
+    let notchUI = NotchUI()
+    var notchPanel: NotchPanel!
+    var notchHost: NotchHost!
+    var wasInside = false
     let boardUI = KanbanUI()
     var bag = Set<AnyCancellable>()
     var monitors: [Any] = []
@@ -155,11 +222,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         Quran.registerFont()
+        Fonts.register()
         host = IslandHost(rootView: IslandView(m: model, height: 800))
         host.sizingOptions = []
         panel = IslandPanel(host)
         place()
-        panel.orderFrontRegardless()
+        notchHost = NotchHost(rootView: NotchRoot(m: model, ui: notchUI, size: CGSize(width: 1512, height: 820)))
+        notchHost.sizingOptions = []
+        notchPanel = NotchPanel(notchHost)
+        placeNotch()
+        applyPlacement()
+        _ = Clipboard.shared; _ = SystemInfo.shared
+        Prefs.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in DispatchQueue.main.async { onMain { self?.applyPlacement() } } }.store(in: &bag)
+        notchUI.$open.receive(on: DispatchQueue.main)
+            .sink { [weak self] open in onMain { if !open, self?.notchPanel.isKeyWindow == true { self?.notchPanel.resignKey() } } }.store(in: &bag)
+        Focus.shared.onDone = { [weak self] what in
+            self?.model.notify(Alert(kind: .label, block: .taches, text: "\(what) · \(L.t("done"))"), for: 10, sound: .done)
+        }
 
         // the pointer, wherever it goes: other apps' moves (global) and ours (local). Mouse moves need no permission.
         let moved: (NSEvent) -> Void = { [weak self] _ in onMain { self?.track() } }
@@ -169,12 +249,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.objectWillChange.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in onMain { self?.track() } }.store(in: &bag)
         NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
-            .sink { [weak self] _ in onMain { self?.place() } }.store(in: &bag)
+            .sink { [weak self] _ in onMain { self?.place(); self?.placeNotch() } }.store(in: &bag)
         model.openBoard = { [weak self] in self?.showBoard() }
         model.openNotes = { [weak self] d in self?.showNotes(d) }
         model.hder.onNote = { [weak self] d in self?.showNotes(d) }
         model.hder.onDictee = { [weak self] text in
             guard let self else { return }
+            if VoiceReminder.shared.listening { VoiceReminder.shared.heard(text); return }
             if Paste.type(text) { self.model.show(Alert(kind: .label, block: .hder, text: "TLSSE9 ✓"), for: 2) }
             else { self.model.show(Alert(kind: .notice, block: .hder, text: "Copié · dir ⌘V", detail: "Bach ylsse9 bou7do f l-blasa dyal l-curseur, 3ti l-Island l-Accessibilité.", ask: "ax"), for: 20) }
             Store.log("dictee \(text.count) chars typed=\(Paste.trusted)")
@@ -182,6 +263,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.hder.onWarning = { [weak self] w in self?.model.show(Alert(kind: .notice, block: .hder, text: "Hder", detail: w, ask: "screen"), for: 12) }
         HotKey.install()
         HotKey.action = { [weak self] in self?.model.hder.toggleDictee() }
+        HotKey.ocr = { Files.shared.ocr() }
+        HotKey.remind = { [weak self] in guard let self else { return }; VoiceReminder.shared.toggle(self.model.hder) }
+        VoiceReminder.shared.start()
+        NotchUI.shared = notchUI
+        Messages.shared.start()
+        Copilot.shared.rec = model.hder
+        Live.shared.start(model)
+        VolumeHUD.shared.start()
+        AIWatch.shared.start()
+        Files.shared.beforeCapture = { [weak self] in self?.notchUI.open = false; self?.notchPanel?.resignKey() }
+        HotKey.clip = { [weak self] in guard let self else { return }
+            if Prefs.shared.placement != .top { Prefs.shared.placement = .top }
+            if self.notchUI.open, self.notchUI.tab == .clip { self.notchUI.open = false } else { self.notchUI.go(.clip) } }
         // the recorder's and the calendar's changes redraw the island too
         model.hder.objectWillChange.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.model.objectWillChange.send() }.store(in: &bag)
@@ -196,6 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let b = env["ISLAND_SHOW"].flatMap(Block.init(rawValue:)) { model.pinned = true; model.hovered = b }
         if env["ISLAND_ALERT"] != nil { model.show(Alert(kind: .label, block: .sessions, text: "STORE-5B SALA"), for: 60) }
         if env["ISLAND_DEMO"] != nil { demo() }
+        if let t = env["ISLAND_TAB"].flatMap(NotchUI.Tab.init(rawValue:)) { notchUI.pinned = true; notchUI.go(t) }
         if env["ISLAND_ADHAN"] != nil {   // the real adhan pane and recording, cut short by « Sekket »
             model.notify(Alert(kind: .adhan, block: .salat, text: "Adhan · Test", detail: Model.clock(Date())), for: 30, sound: .adhan)
         }
@@ -208,6 +303,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ n: Notification) { model.player.stop() }
+
+    /// The notch island: a transparent strip across the top of the screen with the notch (else the main one).
+    var notchScreen: NSScreen { NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main ?? NSScreen.screens[0] }
+    func placeNotch() {
+        let s = notchScreen, h: CGFloat = 820
+        let f = NSRect(x: s.frame.minX, y: s.frame.maxY - h, width: s.frame.width, height: h)
+        let nw = s.safeAreaInsets.top > 0 ? s.frame.width - (s.auxiliaryTopLeftArea?.width ?? 0) - (s.auxiliaryTopRightArea?.width ?? 0) : 0
+        notchUI.notch = CGSize(width: nw, height: s.safeAreaInsets.top)
+        notchUI.menuBar = s.frame.maxY - s.visibleFrame.maxY
+        notchHost.rootView = NotchRoot(m: model, ui: notchUI, size: f.size)
+        notchPanel.setFrame(f, display: true)
+    }
+    /// Top (notch) or the old right-edge rail, as chosen in Réglages.
+    func applyPlacement() {
+        if Prefs.shared.placement == .top {
+            panel.orderOut(nil); notchPanel.orderFrontRegardless()
+        } else {
+            notchPanel.orderOut(nil); notchUI.open = false; panel.orderFrontRegardless()
+        }
+    }
+    private var dragIn = false
+    func trackNotch() {
+        guard let np = notchPanel, np.isVisible else { return }
+        let p = NSEvent.mouseLocation, f = np.frame
+        let c = CGPoint(x: p.x - f.minX, y: f.maxY - p.y)
+        let inside = f.contains(p) && (notchUI.hit.insetBy(dx: -4, dy: -4).contains(c) || notchUI.popHit.contains(c))
+        np.ignoresMouseEvents = !inside
+        Mouse.shared.move(inside ? c : nil)
+        if inside {
+            notchUI.pointIn()
+            if model.alert != nil { model.pointInside() }
+            // a file dragged onto the island opens the clipboard and its tray
+            // (only when the button was already down as the pointer came in — a plain click on the island is not a drag)
+            if !wasInside { dragIn = NSEvent.pressedMouseButtons & 1 != 0 }
+            if dragIn, NSEvent.pressedMouseButtons & 1 != 0, !notchUI.open, model.alert == nil { notchUI.go(.files) }
+        } else if wasInside || notchUI.open {
+            notchUI.pointOut(keyWindow: np.isKeyWindow)
+            if wasInside { model.pointAway() }
+        }
+        wasInside = inside
+    }
 
     /// The island goes on the screen furthest to the right (the ASUS); with one screen, on that one.
     var screen: NSScreen { NSScreen.screens.max { $0.frame.maxX < $1.frame.maxX } ?? NSScreen.main! }
@@ -294,6 +430,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func track() {
+        if Prefs.shared.placement == .top { trackNotch(); return }
         guard let panel, panel.isVisible else { return }
         let p = NSEvent.mouseLocation, f = panel.frame
         if debug { raw += 1; if raw % 40 == 0 { log("moves seen=\(raw) pointer=\(Int(p.x)),\(Int(p.y)) strip=\(f)") } }

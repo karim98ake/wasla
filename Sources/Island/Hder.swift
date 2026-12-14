@@ -211,6 +211,8 @@ final class Chunker: @unchecked Sendable {
     private let folder: URL
     private let prefix: String
     var onPiece: ((URL, Double, String) -> Void)?
+    /// Copilot: short pieces (cut after 1.5 s at the first small pause, 8 s at most), so text comes fast.
+    var fast = false
     var onLevel: ((Float) -> Void)?
     private var piece: [Int16] = []
     private var voiced = 0          // samples above the voice level in this piece
@@ -257,7 +259,9 @@ final class Chunker: @unchecked Sendable {
         total += n
         if Date().timeIntervalSince(lastLevel) > 0.2 { lastLevel = Date(); onLevel?(min(1, peak * 8)) }
         // cut at a pause once the piece has 4 s, or at 20 s whatever happens
-        if (piece.count >= 16000 * 4 && quiet >= 16000 * 6 / 10) || piece.count >= 16000 * 20 { cut() }
+        if fast {
+            if (piece.count >= 16000 * 3 / 2 && quiet >= 16000 * 35 / 100) || piece.count >= 16000 * 8 { cut() }
+        } else if (piece.count >= 16000 * 4 && quiet >= 16000 * 6 / 10) || piece.count >= 16000 * 20 { cut() }
     }
 
     /// The piece so far, if a voice is in it.
@@ -278,7 +282,7 @@ final class Chunker: @unchecked Sendable {
 @MainActor
 final class HderRecorder: ObservableObject {
     enum Phase: Equatable { case idle, asking, recording, writing, summarizing, done, failed(String) }
-    enum Mode: String { case notes, dictee }
+    enum Mode: String { case notes, dictee, copilot }
     @Published var phase: Phase = .idle
     @Published var mode: Mode = .notes
     @Published var lines: [HderLine] = []
@@ -327,12 +331,13 @@ final class HderRecorder: ObservableObject {
 
     private func begin() {
         let f = DateFormatter(); f.dateFormat = mode == .dictee ? "yyyy-MM-dd-HHmmss" : "yyyy-MM-dd-HHmm"
-        let d = (mode == .dictee ? Hder.root.appendingPathComponent("dictees") : Hder.root).appendingPathComponent(f.string(from: Date()))
+        let d = (mode == .dictee ? Hder.root.appendingPathComponent("dictees") : mode == .copilot ? Hder.root.appendingPathComponent("copilote") : Hder.root).appendingPathComponent(f.string(from: Date()))
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         try? Data().write(to: Hder.marker)
         lines = []; note = nil; dir = d; written = []; lineCount = 0; systemOn = false
 
         let micChunker = Chunker(who: "moi", prefix: "piece", folder: d)
+        micChunker.fast = mode == .copilot
         hook(micChunker, folder: d, showLevel: true)
         mic = micChunker
         let input = engine.inputNode
@@ -348,8 +353,9 @@ final class HderRecorder: ObservableObject {
         Store.log("hder start \(mode.rawValue) \(d.lastPathComponent) input \(Int(inFormat.sampleRate)) Hz")
 
         // the other side of a call: the Mac's own sound, in its own pieces
-        if mode == .notes, withSystem {
+        if (mode == .notes && withSystem) || mode == .copilot {
             let c = Chunker(who: "autre", prefix: "autre", folder: d)
+            c.fast = mode == .copilot
             hook(c, folder: d, showLevel: false)
             sys = c
             let cap = SystemAudio()
@@ -402,6 +408,7 @@ final class HderRecorder: ObservableObject {
     private func finish() {
         try? FileManager.default.removeItem(at: Hder.marker)
         guard let d = dir else { phase = .idle; return }
+        if mode == .copilot { phase = .idle; return }
         if mode == .dictee {
             phase = .idle
             let text = lines.map(\.text).joined(separator: " ")

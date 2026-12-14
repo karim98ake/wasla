@@ -25,7 +25,10 @@ fi
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Island"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-for d in Audio Quran Adhkar; do [ -d "Resources/$d" ] && cp -R "Resources/$d" "$APP/Contents/Resources/"; done
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+mkdir -p "$APP/Contents/Resources/Art" && cp Resources/Art/*.png Resources/Art/*.jpg "$APP/Contents/Resources/Art/"
+[ -d Resources/Fonts ] && cp -R Resources/Fonts "$APP/Contents/Resources/"
+for d in Audio Quran Adhkar Bridge; do [ -d "Resources/$d" ] && cp -R "Resources/$d" "$APP/Contents/Resources/"; done
 cp Resources/SOURCES.md "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Resources/Darija" && cp scripts/darija/serve.py "$APP/Contents/Resources/Darija/"
 cp -R "$ADAPTER" "$APP/Contents/Resources/"

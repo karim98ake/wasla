@@ -13,17 +13,23 @@ enum K {
     /// Between the top of the screen (under the menu bar) and the island's first curve.
     static let topGap: CGFloat = 70
 
-    static let green = Color(red: 48/255, green: 209/255, blue: 88/255)
-    static let amber = Color(red: 1, green: 159/255, blue: 10/255)
+    static let green = Color(red: 43/255, green: 217/255, blue: 143/255)    // Succès #2BD98F
+    static let amber = Color(red: 1, green: 181/255, blue: 71/255)          // Attention #FFB547
     static let orange = Color(red: 232/255, green: 97/255, blue: 44/255)
     static let yellow = Color(red: 1, green: 214/255, blue: 10/255)
-    static let blue = Color(red: 10/255, green: 132/255, blue: 1)
-    static let red = Color(red: 1, green: 69/255, blue: 58/255)
+    static let blue = Color(red: 91/255, green: 140/255, blue: 1)           // Info #5B8CFF
+    static let red = Color(red: 1, green: 77/255, blue: 94/255)             // Erreur #FF4D5E
     static let purple = Color(red: 191/255, green: 90/255, blue: 242/255)
     static let cyan = Color(red: 100/255, green: 210/255, blue: 1)
     static let gray2 = Color(red: 142/255, green: 142/255, blue: 147/255)
     static let track = Color(white: 0.17)
     static let chip = Color(white: 0.11)
+    // Wasla brand (brand/kits · projet Wasla)
+    static let pink = Color(red: 1, green: 46/255, blue: 138/255)
+    static let ink = Color(red: 11/255, green: 10/255, blue: 18/255)
+    static let gradient = LinearGradient(colors: [Color(red: 26/255, green: 11/255, blue: 61/255), Color(red: 194/255, green: 24/255, blue: 122/255),
+                                                   Color(red: 1, green: 46/255, blue: 138/255), Color(red: 1, green: 106/255, blue: 43/255)],
+                                          startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 
 /// Motion taken from LiveIsland (charonova/LiveIsland, MIT): a soft spring with a hint of bounce for
@@ -151,6 +157,7 @@ struct IslandView: View {
                 Button("Adhkar s-sbah") { m.openAdhkar(sabah: true) }
                 Button("Adhkar l-3chiya") { m.openAdhkar(sabah: false) }
                 Divider()
+                Button("Island f l-fou9 (notch)") { Prefs.shared.placement = .top }
                 Button("Sedd Island") { NSApp.terminate(nil) }
             }
         }
@@ -327,7 +334,7 @@ struct PaneView: View {
         Button(action: action) {
             Text(s).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 10).frame(height: 24)
                 .background(filled ? Color.white : K.chip, in: Capsule()).foregroundStyle(filled ? .black : .white)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
 
     @ViewBuilder func blockView(_ b: Block) -> some View {
@@ -359,7 +366,7 @@ struct PaneView: View {
                         Spacer(minLength: 6)
                         Text(word(s)).foregroundStyle(asks(s) ? K.amber : K.gray2).font(.system(size: 11).monospacedDigit()).fixedSize()
                     }.frame(height: 30).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.island)
             }
             if !m.sessions.isEmpty { Text("Click 3la session bach t7el l-éditeur.").font(.system(size: 11)).foregroundStyle(K.gray2).padding(.top, 4) }
             if m.sessions.contains(where: { $0.state == .working }), !Adhkar.short.isEmpty {
@@ -369,7 +376,7 @@ struct PaneView: View {
                     Button { m.tasbih += 1 } label: {
                         Text("\(m.tasbih)").font(.system(size: 12, weight: .bold).monospacedDigit())
                             .frame(minWidth: 44).frame(height: 26).background(K.chip, in: Capsule())
-                    }.buttonStyle(.plain).help("Tasbih dyal l-youm: clicki kol merra")
+                    }.buttonStyle(.island).help("Tasbih dyal l-youm: clicki kol merra")
                     Text(d.content).font(.system(size: 15)).lineLimit(1).frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .padding(.top, 10)
@@ -378,7 +385,7 @@ struct PaneView: View {
             let (p, t) = m.nextPrayer
             title("\(p.label) f \(Model.left(m.now, t)) · \(Model.clock(t))", "moon.fill", K.green)
             ForEach(m.today.filter { $0.0 != p }, id: \.0) { pr, d in line(pr.label, Model.clock(d), strong: true) }
-            line("Blasa", Salat.rabat.name)
+            line("Blasa", Salat.here.name)
         case .quran:
             let pct = Double(m.pagesRead) / Double(Model.khatmaPages)
             title("Khatma · \(m.pagesRead) / \(Model.khatmaPages) pages", "book", K.yellow)
@@ -475,7 +482,7 @@ struct PaneView: View {
                         if let t {
                             Button { m.move(t, to: t.statut == .enCours ? .fait : .enCours) } label: {
                                 Image(systemName: t.statut == .enCours ? "checkmark.circle" : "play.circle").foregroundStyle(.white)
-                            }.buttonStyle(.plain).help(t.statut == .enCours ? "Fait" : "En cours")
+                            }.buttonStyle(.island).help(t.statut == .enCours ? "Fait" : "En cours")
                         }
                     }.frame(height: 28)
                 }
@@ -554,7 +561,7 @@ struct PaneView: View {
                                 .foregroundStyle(h.withSystem ? K.amber : K.gray2).frame(width: 16)
                             Text("Sout dyal l-PC").font(.system(size: 12))
                         }.contentShape(Rectangle())
-                    }.buttonStyle(.plain).help("F Notes, tsjel 7ta l-akhor f l-appel")
+                    }.buttonStyle(.island).help("F Notes, tsjel 7ta l-akhor f l-appel")
                     Text("Enregistrement d'écran").font(.system(size: 11)).foregroundStyle(K.gray2).lineLimit(1)
                     Spacer(minLength: 6)
                     if Access.screen { Image(systemName: "checkmark.circle.fill").foregroundStyle(K.green) }
@@ -654,7 +661,7 @@ struct PaneView: View {
                         Button { m.countDhikr() } label: {
                             Text("\(r.counted) / \(d.count)").font(.system(size: 13, weight: .bold).monospacedDigit())
                                 .frame(width: 84, height: 30).background(r.counted >= d.count ? K.green : .white, in: Capsule()).foregroundStyle(.black)
-                        }.buttonStyle(.plain).help("Kol merra tgoulha, clicki")
+                        }.buttonStyle(.island).help("Kol merra tgoulha, clicki")
                         button("Li ba3d") { m.nextDhikr() }
                         Spacer()
                         button("Sedd") { m.dismissAlert() }
@@ -724,7 +731,7 @@ struct PaneView: View {
         Button(action: action) {
             Text(s).font(.system(size: 11, weight: .semibold)).frame(width: 30, height: 22)
                 .background(on ? color : K.chip, in: Capsule()).foregroundStyle(on ? .black : .white)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
 
     func account(_ a: ClaudeAccount) -> some View {
@@ -797,7 +804,7 @@ struct PaneView: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: big ? 22 : 15, weight: .bold))
                 .frame(width: 36, height: 32).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+        }.buttonStyle(.island)
     }
     static func mmss(_ s: Double?) -> String {
         guard let s, s.isFinite else { return "--:--" }

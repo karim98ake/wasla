@@ -156,10 +156,22 @@ final class Model: ObservableObject {
     }
 
     // MARK: sessions: a sound and a word when one finishes or starts waiting
+    /// Reading the sessions (and the end of their transcripts) happens off the main thread: a busy
+    /// transcript grows all the time and re-reading it there made the island stutter.
+    private static let reader = DispatchQueue(label: "island.sessions", qos: .utility)
+    private var reading = false
     private func pollSessions() {
-        let pending = answerFromIsland ? Permissions.pending() : []
-        defer { if answerFromIsland { showPermissions(pending) } }
-        let fresh = SessionReader.read()
+        guard !reading else { return }
+        reading = true
+        let ask = answerFromIsland
+        Self.reader.async {
+            let pending = ask ? Permissions.pending() : []
+            let fresh = SessionReader.read()
+            onMain { [weak self] in self?.reading = false; self?.applySessions(fresh, pending, ask) }
+        }
+    }
+    private func applySessions(_ fresh: [ClaudeSession], _ pending: [PermissionAsk], _ ask: Bool) {
+        defer { if ask { showPermissions(pending) } }
         let old = Dictionary(uniqueKeysWithValues: sessions.map { ($0.pid, $0.state) })
         for s in fresh {
             guard let was = old[s.pid], was != s.state else { continue }
@@ -187,7 +199,7 @@ final class Model: ObservableObject {
     private func key(_ p: Salat.Prayer, _ t: Date) -> String { "\(p.rawValue)-\(Int(t.timeIntervalSince1970))" }
     private func tick() {
         now = Date()
-        for (p, t) in Salat.times(for: now) where p.isPrayer && t <= now && now.timeIntervalSince(t) < 120 {
+        for (p, t) in Salat.times(for: now) where Prefs.muslimNow && p.isPrayer && t <= now && now.timeIntervalSince(t) < 120 {
             guard announced.insert(key(p, t)).inserted else { continue }
             let kind: Sound.Kind = p == .fajr ? .adhanFajr : .adhan
             notify(Alert(kind: .adhan, block: .salat, text: "Adhan · \(p.label)", detail: Self.clock(t)),

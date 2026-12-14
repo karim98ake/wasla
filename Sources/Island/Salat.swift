@@ -6,6 +6,12 @@ import Foundation
 enum Salat {
     struct Place { var name: String; var lat: Double; var lng: Double }
     static let rabat = Place(name: "Rabat", lat: 34.0209, lng: -6.8416)
+    /// The city chosen in the onboarding (Rabat until then).
+    static var here: Place {
+        let d = UserDefaults.standard
+        guard let n = d.string(forKey: "n.city"), let la = d.object(forKey: "n.lat") as? Double, let lo = d.object(forKey: "n.lng") as? Double else { return rabat }
+        return Place(name: n, lat: la, lng: lo)
+    }
 
     enum Prayer: String, CaseIterable { case fajr, shuruq, dhuhr, asr, maghrib, isha
         var label: String { switch self {
@@ -19,7 +25,31 @@ enum Salat {
     /// Rabat table for 1–22 Dec 2026 (130 of 132 times exact; 3asr 10 Dec and Dohr 15 Dec 1 min off). Re-check in summer.
     static let adjust: [Prayer: Double] = [.fajr: -55/60, .shuruq: -215/60, .dhuhr: 4.5, .asr: -10/60, .maghrib: 3.5, .isha: -0.5]
 
-    static func times(for day: Date, at p: Place = rabat, calendar: Calendar = .current, rounded: Bool = true) -> [(Prayer, Date)] {
+    /// How each country computes: Fajr/Isha angles, or Isha a fixed time after Maghrib; Morocco keeps the ministry's offsets.
+    struct Method { let name: String; let fajr: Double; let isha: Double; let ishaMinutes: Double?; let moroccan: Bool
+        static let morocco = Method(name: "Maroc (Habous)", fajr: 19, isha: 17, ishaMinutes: nil, moroccan: true)
+        static func `for`(_ cc: String) -> Method {
+            switch cc {
+            case "MA": morocco
+            case "SA", "YE": Method(name: "Umm al-Qura", fajr: 18.5, isha: 0, ishaMinutes: 90, moroccan: false)
+            case "QA": Method(name: "Qatar", fajr: 18, isha: 0, ishaMinutes: 90, moroccan: false)
+            case "AE": Method(name: "Dubaï", fajr: 18.2, isha: 18.2, ishaMinutes: nil, moroccan: false)
+            case "KW": Method(name: "Koweït", fajr: 18, isha: 17.5, ishaMinutes: nil, moroccan: false)
+            case "US", "CA": Method(name: "ISNA", fajr: 15, isha: 15, ishaMinutes: nil, moroccan: false)
+            case "FR": Method(name: "UOIF", fajr: 12, isha: 12, ishaMinutes: nil, moroccan: false)
+            case "EG", "SD", "LY": Method(name: "Égypte", fajr: 19.5, isha: 17.5, ishaMinutes: nil, moroccan: false)
+            case "TR": Method(name: "Diyanet", fajr: 18, isha: 17, ishaMinutes: nil, moroccan: false)
+            case "PK", "IN", "BD", "AF": Method(name: "Karachi", fajr: 18, isha: 18, ishaMinutes: nil, moroccan: false)
+            case "DZ": Method(name: "Algérie", fajr: 18, isha: 17, ishaMinutes: nil, moroccan: false)
+            case "TN": Method(name: "Tunisie", fajr: 18, isha: 18, ishaMinutes: nil, moroccan: false)
+            case "SG", "MY", "ID", "BN": Method(name: "MUIS / JAKIM", fajr: 20, isha: 18, ishaMinutes: nil, moroccan: false)
+            default: Method(name: "Ligue islamique mondiale", fajr: 18, isha: 17, ishaMinutes: nil, moroccan: false)
+            }
+        }
+        static var here: Method { self.for(UserDefaults.standard.string(forKey: "n.country") ?? "MA") }
+    }
+
+    static func times(for day: Date, at p: Place = here, method m: Method = Method.here, calendar: Calendar = .current, rounded: Bool = true) -> [(Prayer, Date)] {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
         let tz = Double(calendar.timeZone.secondsFromGMT(for: calendar.date(from: c)! + 12 * 3600)) / 3600
         let jd = julian(c.year!, c.month!, c.day!) - p.lng / (15 * 24)
@@ -46,13 +76,15 @@ enum Salat {
         // one refinement pass from rough guesses, as PrayTimes does
         let g: [Double] = [5, 6, 12, 13, 18, 18].map { $0 / 24 }
         var h: [Double] = [
-            angleTime(19, g[0], ccw: true), angleTime(0.833, g[1], ccw: true), midDay(g[2]),
-            asr(g[3]), angleTime(0.833, g[4]), angleTime(17, g[5]),
+            angleTime(m.fajr, g[0], ccw: true), angleTime(0.833, g[1], ccw: true), midDay(g[2]),
+            asr(g[3]), angleTime(0.833, g[4]), angleTime(m.isha, g[5]),
         ]
+        if let mins = m.ishaMinutes { h[5] = h[4] + mins / 60 }
         h = h.map { $0 + tz - p.lng / 15 }
         let start = calendar.date(from: c)!
         return zip(Prayer.allCases, h).map { pr, hour in
-            let secs = (hour * 60 + (adjust[pr] ?? 0)) * 60
+            let extra = m.moroccan ? (adjust[pr] ?? 0) : (pr == .dhuhr || pr == .maghrib ? 1 : 0)
+            let secs = (hour * 60 + extra) * 60
             return (pr, start.addingTimeInterval(rounded ? ceil(secs / 60) * 60 : secs))
         }
     }
