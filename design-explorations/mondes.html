@@ -1,0 +1,477 @@
+<!--
+  Wasla landing — 6 mondes pour le hero (nav N1)
+  Source: landing/, images brand/gen/wasla/mondes (Codex)
+  Date: 2026-12-15
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wasla — 6 mondes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>@font-face{font-family:"Geist";src:url("../landing/public/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url("../landing/public/fonts/GeistMono-Regular.woff2") format("woff2");font-weight:400}@font-face{font-family:"Geist Mono";src:url("../landing/public/fonts/GeistMono-Medium.woff2") format("woff2");font-weight:500}</style>
+  <style>
+    /* ----------------------------------------------------------------
+       NEUTRAL DEFAULTS — override these with the host repo's brand
+       tokens when detected (see header comment). Deliberately quiet so
+       the chrome reads as neutral tooling, not a competing brand.
+    ---------------------------------------------------------------- */
+    :root {
+      --brand-50: #FFE6F1;
+      --brand-100: #FFB8D6;
+      --brand-300: #FF7DB4;
+      --brand-500: #D9145F;
+      --brand-700: #A30D47;
+      --accent-50: #EEEDF3;
+      --accent-500: #4A4560;
+      --accent-700: #2B2838;
+      --ink: #0B0A12;
+      --ink-soft: #3E3B49;
+      --ink-mute: #6E6A78;
+      --line: #E4E2DC;
+      --line-soft: #EEECE6;
+      --paper: #FFFFFF;
+      --bg: #F6F5F2;
+      --shadow-sm: 0 1px 2px rgba(11, 10, 18, 0.04);
+      --shadow-md: 0 4px 24px -8px rgba(11, 10, 18, 0.10), 0 2px 4px rgba(11, 10, 18, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 72px 48px 160px;
+    }
+
+    /* ---------- Page header ---------- */
+    .doc-header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 40px;
+      margin-bottom: 80px;
+    }
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      color: var(--brand-500);
+      background: var(--brand-50);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .doc-eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--brand-500);
+    }
+    .doc-title {
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-size: 56px;
+      line-height: 1.05;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+    .doc-subtitle {
+      font-size: 19px;
+      color: var(--ink-soft);
+      max-width: 720px;
+      margin: 0 0 32px;
+      line-height: 1.45;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+    .doc-meta > div { display: flex; gap: 6px; }
+    .doc-meta b {
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* ---------- Variant section ---------- */
+    .variant {
+      margin-bottom: 96px;
+    }
+    .variant:last-child { margin-bottom: 0; }
+
+    .variant-head {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    .variant-letter {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+    .variant-meta h2 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .variant-tradeoff {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin: 0;
+      max-width: 760px;
+    }
+    .variant-tradeoff b {
+      color: var(--brand-500);
+      font-weight: 600;
+    }
+
+    /* ---------- Preview frame ---------- */
+    .preview-frame {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-left: 84px;
+      position: relative;
+    }
+    .preview-frame::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #f0e9e0;
+      box-shadow: 18px 0 0 #f0e9e0, 36px 0 0 #f0e9e0;
+      z-index: 2;
+    }
+    .preview-frame-bar {
+      background: #faf9f5;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 14px 16px 14px 76px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      font-weight: 600;
+    }
+    .preview {
+      padding: 0;
+      min-height: 200px;
+    }
+
+    /* ---------- Analysis ---------- */
+    .variant-analysis {
+      margin: 24px 0 0 84px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    .analysis-block {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+    .analysis-block h4 {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-500);
+    }
+    .analysis-block.is-risk h4 { color: #b8341f; }
+    .analysis-block.is-pick h4 { color: var(--accent-700); }
+    .analysis-block p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- Decision row ---------- */
+    .decision {
+      margin-top: 120px;
+      padding: 40px 48px;
+      background: var(--ink);
+      color: white;
+      border-radius: 20px;
+    }
+    .decision h3 {
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin: 0 0 8px;
+    }
+    .decision-sub {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 14px;
+      margin: 0 0 28px;
+    }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .decision-cell b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-100);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .decision-cell span {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .page { padding: 40px 20px 80px; }
+      .doc-title { font-size: 36px; }
+      .variant-head { grid-template-columns: 48px 1fr; gap: 12px; }
+      .preview-frame { margin-left: 0; }
+      .variant-analysis { margin-left: 0; grid-template-columns: 1fr; }
+    }
+      .preview { overflow: hidden; }
+    .stage-cap { position: absolute; left: 16px; bottom: 14px; z-index: 5; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(5,5,6,.62); padding: 7px 11px; border-radius: 999px; }
+    .lk { display: inline-flex; align-items: center; gap: 8px; font: 600 20px/1 'Geist', system-ui, sans-serif; letter-spacing: -.045em; }
+    .lk img { height: 15px; width: auto; display: block; }
+    .w-btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 'Geist', system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+    .w-btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+    .w-btn.rose { background: #FF2E8A; color: #fff; }
+    .w-btn.white { background: #fff; color: #0B0A12; }
+    .w-btn.ink { background: #0B0A12; color: #fff; }
+    .w-btn.glass { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+    .w-btn.line { color: #F7F5FA; box-shadow: inset 0 0 0 1px rgba(247,245,250,.3); }
+    .w-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .w-eyebrow i { width: 7px; height: 7px; border-radius: 999px; background: #2BD98F; display: block; }
+    .w-h1 { font: 600 80px/.98 'Geist', system-ui, sans-serif; letter-spacing: -.055em; margin: 0; }
+    .w-p { font: 400 18px/1.45 'Geist', system-ui, sans-serif; letter-spacing: -.01em; margin: 0; }
+
+    .na-stage { position: relative; height: 230px; background: #0B0A12 url(assets/bg-hero.jpg) center 30% / cover; overflow: hidden; }
+    .na-stage.paper { background: #F6F5F2; }
+    .na-stage + .na-stage { border-top: 1px solid var(--line); }
+    .na-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 56px; background: #050506; border-radius: 0 0 24px 24px; display: flex; align-items: center; gap: 30px; padding: 0 9px 0 22px; color: #F7F5FA; white-space: nowrap; z-index: 3; }
+    .na-notch::before, .na-notch::after { content: ''; position: absolute; top: 0; width: 16px; height: 16px; }
+    .na-notch::before { left: -16px; border-top-right-radius: 16px; box-shadow: 6px -6px 0 6px #050506; }
+    .na-notch::after { right: -16px; border-top-left-radius: 16px; box-shadow: -6px -6px 0 6px #050506; }
+    .na-links { display: flex; gap: 24px; font: 500 14px/1 'Geist', system-ui, sans-serif; color: rgba(247,245,250,.72); }
+    .na-notch.mini { height: 44px; gap: 18px; padding: 0 6px 0 18px; border-radius: 0 0 20px 20px; }
+
+    .m-stage { position: relative; height: 720px; overflow: hidden; color: #fff; background: #0B0A12 center / cover no-repeat; }
+    .x-btns { display: flex; gap: 10px; }
+    .m-copy { position: absolute; display: flex; flex-direction: column; gap: 20px; z-index: 3; }
+    .m-copy.center { left: 0; right: 0; align-items: center; text-align: center; }
+    .m-sh { text-shadow: 0 2px 30px rgba(5,5,6,.45); }
+    .w-btn.dark { background: rgba(11,10,18,.72); color: #fff; }
+    .w-btn.ink2 { background: #2A0A3D; color: #FFF6EC; }
+    .w-btn.line2 { color: #2A0A3D; box-shadow: inset 0 0 0 1.5px rgba(42,10,61,.35); }
+    .w-btn.line { color: #F7F5FA; box-shadow: inset 0 0 0 1px rgba(247,245,250,.35); }
+
+    .m1 { background-image: url(assets/m-pixel.jpg); }
+    .m1 .m-copy { top: 98px; }
+    .m1 .w-h1 { font-size: 78px; }
+    .m2 { background-image: url(assets/m-baroque.jpg); }
+    .m2 .m-copy { left: 60px; top: 190px; width: 520px; }
+    .m2 .w-h1 { font-size: 86px; }
+    .m2 .w-p { color: rgba(255,255,255,.9); }
+    .m3 .m-scene { position: absolute; left: 0; top: -20px; width: 1140px; height: 760px; background: url(assets/m-photo.jpg) center / 100% 100%; }
+    .m3 .m-screen { position: absolute; left: 28.91%; top: 29.69%; width: 42.38%; height: 42.38%; }
+    .m3 .m-isl { position: absolute; top: 0; left: 50%; width: 58%; transform: translateX(-50%); }
+    .m3 .m-onscreen { position: absolute; left: 0; right: 0; top: 58%; text-align: center; font: 600 34px/1 'Geist', system-ui, sans-serif; letter-spacing: -.05em; }
+    .m3 .m-onscreen .x-btns { justify-content: center; margin-top: 14px; }
+    .m3 .m-onscreen .w-btn { height: 32px; padding: 0 13px; font-size: 12px; }
+    .m4 { background-image: url(assets/m-neon.jpg); }
+    .m4 .m-copy { left: 60px; top: 196px; width: 500px; }
+    .m4 .w-h1 { font-size: 86px; }
+    .m4 .w-p { color: rgba(255,255,255,.78); }
+    .m5 { background-image: url(assets/m-zellige.jpg); }
+    .m5 .m-copy { top: 196px; }
+    .m5 .w-h1 { font-size: 92px; }
+    .m5 .w-p { max-width: 450px; text-wrap: balance; color: rgba(255,255,255,.82); }
+    .m6 { background-image: url(assets/m-paper.jpg); color: #2A0A3D; }
+    .m6 .m-copy { left: 230px; top: 112px; width: 520px; }
+    .m6 .w-h1 { font-size: 80px; }
+    .m6 .w-p { color: rgba(42,10,61,.78); }
+    .m6 .w-eyebrow { color: rgba(42,10,61,.8); }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="doc-header">
+      <div class="doc-eyebrow">Design exploration</div>
+      <h1 class="doc-title">Wasla : 6 mondes pour le hero</h1>
+      <p class="doc-subtitle">Fini le ciel halftone avec une silhouette en bas. Six matières différentes, toutes faites avec Codex : pixel, peinture, photo, néon, 3D et papier. Même texte, même nav N1, pour comparer seulement le monde. Chaque monde marche avec les idées A–E d'avant.</p>
+      <div class="doc-meta">
+        <div><b>Nav</b> N1 Encoche</div>
+        <div><b>Date</b> 15 déc. 2026</div>
+        <div><b>Images</b> brand/gen/wasla/mondes</div>
+      </div>
+    </header>
+
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">1</div>
+        <div class="variant-meta">
+          <h2>Pixel, comme l'app</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le site et l'app deviennent un seul monde <b>· Perd</b> peut faire « jeu vidéo » si le reste n'est pas net</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">1 · Pixel, comme l'app · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m1"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="m-copy center m-sh"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>C'est le même pixel art que les fonds de Wasla sur Mac (la terrasse de nuit, le chat, la lanterne). En arrivant sur le site, on est déjà dans l'app. Aucun site SaaS ne ressemble à ça.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Le titre doit rester dans le ciel ; il n'y a pas de place pour un paragraphe sans toucher les toits.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>A (l'encoche s'ouvre sur la terrasse) ou C (jour et nuit en pixel, les fonds existent déjà).</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">2</div>
+        <div class="variant-meta">
+          <h2>Fresque</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le plus luxe et le plus surprenant <b>· Perd</b> peut faire « carte de Ramadan » si on en abuse</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">2 · Fresque · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m2"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="m-copy m-sh"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><p class="w-p">Messages, prières, presse-papiers, fichiers et IA. Wasla les montre en haut de ton écran, sans quitter ce que tu fais.</p><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn dark">Voir comment</span></div></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Nuages peints comme un plafond baroque, et une lanterne marocaine qui flotte à droite. C'est l'idée de ta ref Sendoq (nuages + statue), en version marocaine.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Le texte blanc sur nuages clairs demande une ombre ; la lanterne est le seul objet, elle doit rester grande.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>D (les lignes roses partent de la lanterne) ou B (les notifications tombent du ciel).</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">3</div>
+        <div class="variant-meta">
+          <h2>Café de Casa</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le plus crédible : la vraie app sur un vrai laptop, à Casablanca <b>· Perd</b> c'est une photo, le titre vit dans l'écran donc il est petit</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">3 · Café de Casa · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m3"><div class="m-scene"><div class="m-screen"><img class="m-isl" src="assets/ui-home.webp" alt=""><div class="m-onscreen">Tout ton ordi,<br>dans une île.<div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div></div></div><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Terrasse de café au centre-ville de Casa, thé à la menthe, tram qui passe. Le panneau Accueil est posé sur l'écran du laptop, le titre et les boutons aussi.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Le titre doit être répété en grand juste en dessous ; une photo IA doit être parfaite pour ne pas faire faux.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>E (zoom arrière : de l'écran à toute la terrasse).</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">4</div>
+        <div class="variant-meta">
+          <h2>Néon médina</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> la marque dans la rue : le logo Wasla en néon rose <b>· Perd</b> sombre et « urbain », moins familial pour la partie prières</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">4 · Néon médina · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m4"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="m-copy"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><p class="w-p">Messages, prières, presse-papiers, fichiers et IA. Wasla les montre en haut de ton écran, sans quitter ce que tu fais.</p><div class="x-btns"><span class="w-btn rose"> Télécharger pour Mac</span><span class="w-btn line">Voir comment</span></div></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Une ruelle de médina après la pluie, le symbole de Wasla en néon rose qui éclaire le mur et les pavés mouillés. Contraste maximum, texte blanc sur le mur sombre.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Le néon ressemble au logo mais n'est pas exact : il faudra le refaire avec le vrai tracé.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>B (les notifications s'allument comme des néons) ou D.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">5</div>
+        <div class="variant-meta">
+          <h2>Zellige 3D</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le plus « keynote tech », abstrait et premium <b>· Perd</b> on ne voit ni l'app ni un lieu</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">5 · Zellige 3D · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m5"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="m-copy center m-sh"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><p class="w-p">Messages, prières, presse-papiers, fichiers et IA. Wasla les montre en haut de ton écran, sans quitter ce que tu fais.</p><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn dark">Voir comment</span></div></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Des vagues de zellige brillant noir, rose et blanc, rendu 3D de studio. Marocain par la matière, pas par une carte postale. Le titre se pose dans la zone noire du milieu.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Abstrait : il faut montrer l'app juste après, dans la section suivante.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>A (l'encoche s'ouvre au-dessus du zellige) ou D.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">6</div>
+        <div class="variant-meta">
+          <h2>Papier découpé</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> chaleureux, clair, pour tout le monde <b>· Perd</b> peut faire « livre pour enfants »</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">6 · Papier découpé · hero avec la nav N1</div>
+        <div class="preview"><div class="m-stage m6"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="m-copy"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><div class="x-btns"><span class="w-btn ink2"> Télécharger pour Mac</span><span class="w-btn line2">Voir comment</span></div></div></div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Sept couches de papier découpé : une grande arche comme une porte, palmiers, médina, soleil. Texte violet foncé sur papier crème : le seul hero clair des six.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Il faut garder les UI nettes à côté de la douceur du papier.</p></div>
+        <div class="analysis-block is-pick"><h4>Va bien avec</h4><p>C (chaque prière = une scène en papier). Ici sans paragraphe : il touchait l'arche et les palmiers.</p></div>
+      </div>
+    </section>
+
+    <section class="decision">
+      <h3>Comment choisir</h3>
+      <p class="decision-sub">Un monde + une idée. Exemple : « 1 + A » (pixel, l'encoche s'ouvre).</p>
+      <div class="decision-grid">
+        <div class="decision-cell"><b>1 Pixel →</b><span>le site et l'app = un seul monde.</span></div>
+        <div class="decision-cell"><b>2 Fresque →</b><span>luxe et surprise.</span></div>
+        <div class="decision-cell"><b>3 Café de Casa →</b><span>la vraie vie, la vraie app.</span></div>
+        <div class="decision-cell"><b>4 Néon médina →</b><span>la marque dans la rue, la nuit.</span></div>
+        <div class="decision-cell"><b>5 Zellige 3D →</b><span>keynote tech, abstrait.</span></div>
+        <div class="decision-cell"><b>6 Papier →</b><span>doux et clair, pour tous.</span></div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

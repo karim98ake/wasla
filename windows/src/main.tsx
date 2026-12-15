@@ -28,7 +28,7 @@ if (pv && !('__TAURI_INTERNALS__' in window)) {
       { id: uid(), title: 'Relancer le fournisseur', project: 'Store', status: 'todo', at: Date.now() },
       { id: uid(), title: 'Gmail: réponse depuis la carte', project: 'Wasla', status: 'done', at: Date.now(), doneAt: Date.now() },
     ],
-    note: 'Appeler Badr pour le paiement · 15h',
+    note: 'Appeler le fournisseur · 15h',
     playing: q.get('music') ? { title: 'Ya Rayah', artist: 'Dahmane El Harrachi', playing: true, app: 'Spotify', pos: 30, len: 240 } : null,
   })
   if (pv === 'smart') set({ smart: { kind: 'money', title: '250 USD', lines: ['≈ 2 312,5 MAD', '≈ 213,4 EUR', '≈ 187,9 GBP'], source: '250$', actions: [{ label: 'Copier', run: 'copy:x' }] } })

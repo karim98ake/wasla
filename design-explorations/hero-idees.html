@@ -1,0 +1,526 @@
+<!--
+  Wasla landing — 5 idées de hero avec la nav N1
+  Source: landing/ (v2 2/10), refs Researches/2026-12-15-wasla-lp-premium
+  Date: 2026-12-15
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wasla — idées de hero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>@font-face{font-family:"Geist";src:url("../landing/public/fonts/Geist-Variable.woff2") format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url("../landing/public/fonts/GeistMono-Regular.woff2") format("woff2");font-weight:400}@font-face{font-family:"Geist Mono";src:url("../landing/public/fonts/GeistMono-Medium.woff2") format("woff2");font-weight:500}</style>
+  <style>
+    /* ----------------------------------------------------------------
+       NEUTRAL DEFAULTS — override these with the host repo's brand
+       tokens when detected (see header comment). Deliberately quiet so
+       the chrome reads as neutral tooling, not a competing brand.
+    ---------------------------------------------------------------- */
+    :root {
+      --brand-50: #FFE6F1;
+      --brand-100: #FFB8D6;
+      --brand-300: #FF7DB4;
+      --brand-500: #D9145F;
+      --brand-700: #A30D47;
+      --accent-50: #EEEDF3;
+      --accent-500: #4A4560;
+      --accent-700: #2B2838;
+      --ink: #0B0A12;
+      --ink-soft: #3E3B49;
+      --ink-mute: #6E6A78;
+      --line: #E4E2DC;
+      --line-soft: #EEECE6;
+      --paper: #FFFFFF;
+      --bg: #F6F5F2;
+      --shadow-sm: 0 1px 2px rgba(11, 10, 18, 0.04);
+      --shadow-md: 0 4px 24px -8px rgba(11, 10, 18, 0.10), 0 2px 4px rgba(11, 10, 18, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 72px 48px 160px;
+    }
+
+    /* ---------- Page header ---------- */
+    .doc-header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 40px;
+      margin-bottom: 80px;
+    }
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      color: var(--brand-500);
+      background: var(--brand-50);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .doc-eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--brand-500);
+    }
+    .doc-title {
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-size: 56px;
+      line-height: 1.05;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+    .doc-subtitle {
+      font-size: 19px;
+      color: var(--ink-soft);
+      max-width: 720px;
+      margin: 0 0 32px;
+      line-height: 1.45;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--ink-mute);
+    }
+    .doc-meta > div { display: flex; gap: 6px; }
+    .doc-meta b {
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* ---------- Variant section ---------- */
+    .variant {
+      margin-bottom: 96px;
+    }
+    .variant:last-child { margin-bottom: 0; }
+
+    .variant-head {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    .variant-letter {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: white;
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+    }
+    .variant-meta h2 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .variant-tradeoff {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin: 0;
+      max-width: 760px;
+    }
+    .variant-tradeoff b {
+      color: var(--brand-500);
+      font-weight: 600;
+    }
+
+    /* ---------- Preview frame ---------- */
+    .preview-frame {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-left: 84px;
+      position: relative;
+    }
+    .preview-frame::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #f0e9e0;
+      box-shadow: 18px 0 0 #f0e9e0, 36px 0 0 #f0e9e0;
+      z-index: 2;
+    }
+    .preview-frame-bar {
+      background: #faf9f5;
+      border-bottom: 1px solid var(--line-soft);
+      padding: 14px 16px 14px 76px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      font-weight: 600;
+    }
+    .preview {
+      padding: 0;
+      min-height: 200px;
+    }
+
+    /* ---------- Analysis ---------- */
+    .variant-analysis {
+      margin: 24px 0 0 84px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    .analysis-block {
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+    .analysis-block h4 {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-500);
+    }
+    .analysis-block.is-risk h4 { color: #b8341f; }
+    .analysis-block.is-pick h4 { color: var(--accent-700); }
+    .analysis-block p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- Decision row ---------- */
+    .decision {
+      margin-top: 120px;
+      padding: 40px 48px;
+      background: var(--ink);
+      color: white;
+      border-radius: 20px;
+    }
+    .decision h3 {
+      font-family: 'Geist', -apple-system, 'Segoe UI', sans-serif;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin: 0 0 8px;
+    }
+    .decision-sub {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 14px;
+      margin: 0 0 28px;
+    }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .decision-cell b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-100);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .decision-cell span {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .page { padding: 40px 20px 80px; }
+      .doc-title { font-size: 36px; }
+      .variant-head { grid-template-columns: 48px 1fr; gap: 12px; }
+      .preview-frame { margin-left: 0; }
+      .variant-analysis { margin-left: 0; grid-template-columns: 1fr; }
+    }
+      .preview { overflow: hidden; }
+    .stage-cap { position: absolute; left: 16px; bottom: 14px; z-index: 5; font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(5,5,6,.62); padding: 7px 11px; border-radius: 999px; }
+    .lk { display: inline-flex; align-items: center; gap: 8px; font: 600 20px/1 'Geist', system-ui, sans-serif; letter-spacing: -.045em; }
+    .lk img { height: 15px; width: auto; display: block; }
+    .w-btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 'Geist', system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+    .w-btn.sm { height: 38px; padding: 0 16px; font-size: 14px; }
+    .w-btn.rose { background: #FF2E8A; color: #fff; }
+    .w-btn.white { background: #fff; color: #0B0A12; }
+    .w-btn.ink { background: #0B0A12; color: #fff; }
+    .w-btn.glass { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+    .w-btn.line { color: #F7F5FA; box-shadow: inset 0 0 0 1px rgba(247,245,250,.3); }
+    .w-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .w-eyebrow i { width: 7px; height: 7px; border-radius: 999px; background: #2BD98F; display: block; }
+    .w-h1 { font: 600 80px/.98 'Geist', system-ui, sans-serif; letter-spacing: -.055em; margin: 0; }
+    .w-p { font: 400 18px/1.45 'Geist', system-ui, sans-serif; letter-spacing: -.01em; margin: 0; }
+
+    .na-stage { position: relative; height: 230px; background: #0B0A12 url(assets/bg-hero.jpg) center 30% / cover; overflow: hidden; }
+    .na-stage.paper { background: #F6F5F2; }
+    .na-stage + .na-stage { border-top: 1px solid var(--line); }
+    .na-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 56px; background: #050506; border-radius: 0 0 24px 24px; display: flex; align-items: center; gap: 30px; padding: 0 9px 0 22px; color: #F7F5FA; white-space: nowrap; z-index: 3; }
+    .na-notch::before, .na-notch::after { content: ''; position: absolute; top: 0; width: 16px; height: 16px; }
+    .na-notch::before { left: -16px; border-top-right-radius: 16px; box-shadow: 6px -6px 0 6px #050506; }
+    .na-notch::after { right: -16px; border-top-left-radius: 16px; box-shadow: -6px -6px 0 6px #050506; }
+    .na-links { display: flex; gap: 24px; font: 500 14px/1 'Geist', system-ui, sans-serif; color: rgba(247,245,250,.72); }
+    .na-notch.mini { height: 44px; gap: 18px; padding: 0 6px 0 18px; border-radius: 0 0 20px 20px; }
+
+    .x-stage { position: relative; height: 720px; overflow: hidden; color: #fff; }
+    .x-btns { display: flex; gap: 10px; }
+    .x-shadow { text-shadow: 0 2px 24px rgba(5,5,6,.35); }
+    .ic svg, .ic { width: 22px; height: 22px; display: block; flex: none; }
+
+    .ia-stage { background: #3B1020 url(assets/bg-salat.jpg) center bottom / cover; }
+    .ia-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 604px; height: 56px; background: #050506; border-radius: 0 0 24px 24px; z-index: 4; transition: width .6s cubic-bezier(.32,1.25,.5,1), height .6s cubic-bezier(.32,1.25,.5,1), border-radius .6s; cursor: pointer; }
+    .ia-notch::before, .ia-notch::after { content: ''; position: absolute; top: 0; width: 16px; height: 16px; }
+    .ia-notch::before { left: -16px; border-top-right-radius: 16px; box-shadow: 6px -6px 0 6px #050506; }
+    .ia-notch::after { right: -16px; border-top-left-radius: 16px; box-shadow: -6px -6px 0 6px #050506; }
+    .ia-nav { position: absolute; inset: 0; display: flex; align-items: center; gap: 30px; padding: 0 9px 0 22px; color: #F7F5FA; white-space: nowrap; transition: opacity .25s; }
+    .ia-panel { position: absolute; left: 10px; right: 10px; bottom: 10px; width: calc(100% - 20px); opacity: 0; transition: opacity .3s .15s; }
+    .ia-notch.open { width: 880px; height: 568px; border-radius: 0 0 34px 34px; }
+    .ia-notch.open .ia-nav { opacity: 0; }
+    .ia-notch.open .ia-panel { opacity: 1; }
+    .ia-hint { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); font: 500 12px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; background: rgba(5,5,6,.6); padding: 9px 14px; border-radius: 999px; transition: opacity .3s; white-space: nowrap; }
+    .ia-copy { position: absolute; top: 200px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; transition: opacity .35s, transform .5s; }
+    .ia-copy .w-h1 { font-size: 92px; }
+    .ia-copy .w-p { max-width: 540px; color: rgba(255,255,255,.88); }
+    .ia-stage.is-open .ia-copy { opacity: 0; transform: translateY(24px); }
+    .ia-stage.is-open .ia-hint { opacity: 0; }
+
+    .ib-stage { background: #10187A url(assets/bg-copilot.jpg) center bottom / cover; }
+    .ib-card { position: absolute; width: 290px; display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: rgba(19,18,25,.94); border: 1px solid #2A2833; border-radius: 18px; box-shadow: 0 18px 40px rgba(5,5,6,.35); animation: ib-fly 10s cubic-bezier(.6,0,.3,1) infinite; animation-delay: var(--d); opacity: 0; z-index: 2; }
+    .ib-tile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff; }
+    .ib-card b { display: block; font: 600 14px/1.2 'Geist', system-ui, sans-serif; letter-spacing: -.01em; }
+    .ib-card span { display: block; font: 400 13px/1.3 'Geist', system-ui, sans-serif; color: #A9A5B6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 205px; }
+    @keyframes ib-fly { 0%, 4% { opacity: 0; transform: translateY(14px) rotate(var(--r)); } 10%, 40% { opacity: 1; transform: translate(0,0) rotate(var(--r)); } 54%, 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(.06) rotate(0deg); } }
+    .ib-t1, .ib-t2 { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; z-index: 3; }
+    .ib-t1 { top: 250px; animation: ib-a 10s infinite; }
+    .ib-t1 .w-h1 { font-size: 96px; text-shadow: 0 4px 40px rgba(5,5,6,.6); }
+    .ib-t2 { top: 186px; animation: ib-b 10s infinite; }
+    .ib-t2 .w-h1 { font-size: 92px; }
+    .ib-t2 .w-p { max-width: 430px; color: rgba(255,255,255,.88); }
+    @keyframes ib-a { 0%, 8% { opacity: 0; } 14%, 42% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes ib-b { 0%, 56% { opacity: 0; transform: translateY(18px); } 64%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+    .ib-stage .na-notch { animation: ib-n 10s infinite; }
+    @keyframes ib-n { 0%, 44% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } 56%, 100% { transform: translateX(-50%) scale(1); } }
+    .ib-badge { width: 22px; height: 22px; border-radius: 999px; background: #FF2E8A; color: #fff; font: 600 12px/22px 'Geist', system-ui, sans-serif; text-align: center; animation: ib-c 10s infinite; transform: scale(0); }
+    @keyframes ib-c { 0%, 50% { transform: scale(0); } 56%, 95% { transform: scale(1); } 100% { transform: scale(0); } }
+
+    .ic-stage { background: #050506; }
+    .ic-bg { position: absolute; inset: 0; background-size: cover; background-position: center bottom; opacity: 0; transition: opacity 1.2s; }
+    .ic-bg.on, .ic-ui.on { opacity: 1; }
+    .ic-copy { position: absolute; left: 56px; top: 170px; width: 470px; display: flex; flex-direction: column; gap: 22px; z-index: 3; }
+    .ic-copy .w-h1 { font-size: 78px; }
+    .ic-copy .w-p { color: rgba(255,255,255,.9); }
+    .ic-ui { position: absolute; right: 52px; top: 210px; width: 520px; opacity: 0; transition: opacity .8s, transform .8s; transform: translateY(10px); z-index: 3; filter: drop-shadow(0 30px 50px rgba(5,5,6,.45)); }
+    .ic-ui.on { transform: none; }
+    .ic-ui.wide { top: 300px; }
+    .ic-bar { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; background: rgba(5,5,6,.72); border-radius: 999px; z-index: 4; }
+    .ic-chip { height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px; font: 600 14px/1 'Geist', system-ui, sans-serif; color: rgba(255,255,255,.75); cursor: pointer; transition: background .3s, color .3s; }
+    .ic-chip small { font: 500 12px/1 'Geist Mono', ui-monospace, monospace; opacity: .7; }
+    .ic-chip.on { background: #fff; color: #0B0A12; }
+
+    .id-stage { background: #050506; }
+    .id-ar { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font: 700 430px/1 'Geeza Pro', 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif; color: #12111A; user-select: none; }
+    .id-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .id-line { fill: none; stroke: #FF2E8A; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1500; stroke-dashoffset: 1500; animation: id-draw 9s cubic-bezier(.6,0,.2,1) infinite; }
+    @keyframes id-draw { 0% { stroke-dashoffset: 1500; opacity: 1; } 28%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    .id-tile { position: absolute; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 2; }
+    .id-tile i { width: 64px; height: 64px; border-radius: 18px; background: #131219; border: 1px solid #2A2833; display: grid; place-items: center; color: #fff; animation: id-lit 9s infinite; }
+    .id-tile i svg { width: 28px; height: 28px; }
+    .id-tile span { font: 500 11px/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: #8E8A9C; white-space: nowrap; }
+    @keyframes id-lit { 0%, 24% { border-color: #2A2833; } 30%, 92% { border-color: #FF2E8A; } 100% { border-color: #2A2833; } }
+    .id-copy { position: absolute; top: 250px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; z-index: 3; }
+    .id-copy .w-h1 { font-size: 84px; }
+    .id-copy .w-p { max-width: 560px; color: #A9A5B6; }
+
+    .ie-stage { background: #130628; }
+    .ie-scene { position: absolute; left: 0; top: -20px; width: 1140px; height: 760px; background: url(assets/riad.jpg) center / 100% 100%; transform-origin: 50% 43%; animation: ie-zoom 11s cubic-bezier(.7,0,.25,1) infinite; }
+    @keyframes ie-zoom { 0%, 24% { transform: scale(3.6); } 60%, 100% { transform: scale(1); } }
+    .ie-screen { position: absolute; left: 24.87%; top: 29.69%; width: 50.26%; height: 46%; }
+    .ie-isl { position: absolute; top: 0; left: 50%; width: 56%; transform: translateX(-50%); }
+    .ie-title { position: absolute; left: 0; right: 0; top: 60%; text-align: center; font: 600 31px/1 'Geist', system-ui, sans-serif; letter-spacing: -.05em; color: #fff; animation: ie-in 11s infinite; }
+    .ie-title .x-btns { justify-content: center; margin-top: 14px; }
+    .ie-title .w-btn { height: 30px; padding: 0 12px; font-size: 11.5px; }
+    @keyframes ie-in { 0%, 58% { opacity: 0; transform: translateY(8px); } 66%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+    .ie-stage .na-notch { animation: ie-nav 11s infinite; }
+    @keyframes ie-nav { 0%, 56% { opacity: 0; } 64%, 96% { opacity: 1; } 100% { opacity: 0; } }
+    .ie-cap { animation: ie-cap 11s infinite; }
+    @keyframes ie-cap { 0%, 22% { opacity: 1; } 28%, 100% { opacity: 0; } }
+    .ie-cap2 { animation: ie-cap2 11s infinite; }
+    @keyframes ie-cap2 { 0%, 60% { opacity: 0; } 66%, 96% { opacity: 1; } 100% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="doc-header">
+      <div class="doc-eyebrow">Design exploration</div>
+      <h1 class="doc-title">Wasla : 5 idées de hero, avec la nav N1</h1>
+      <p class="doc-subtitle">Pas de hero SaaS classique : chaque idée raconte Wasla autrement. Les aperçus bougent (en boucle) : c'est le mouvement qui compte. Vraies captures de l'app, fonds peints Codex.</p>
+      <div class="doc-meta">
+        <div><b>Nav</b> N1 Encoche (choisie)</div>
+        <div><b>Date</b> 15 déc. 2026</div>
+        <div><b>Idées</b> 5</div>
+      </div>
+    </header>
+
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">A</div>
+        <div class="variant-meta">
+          <h2>Survole l'encoche</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> la nav devient le produit, on le touche dès la 1re seconde <b>· Perd</b> rien ne bouge si on ne survole pas (d'où l'ouverture auto)</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">A · live : l'encoche s'ouvre en panneau Wasla</div>
+        <div class="preview"><div class="x-stage ia-stage" id="ia">
+  <div class="ia-notch" id="ia-n"><div class="ia-nav"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><img class="ia-panel" src="assets/ui-home.webp" alt=""></div>
+  <span class="ia-hint">↑ Passe ta souris sur l'encoche</span>
+  <div class="ia-copy x-shadow"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><p class="w-p">Messages, prières, presse-papiers, fichiers et IA. Wasla les montre en haut de ton écran, sans quitter ce que tu fais.</p><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div>
+  <span class="stage-cap">Live : survole l'encoche (elle s'ouvre aussi toute seule)</span>
+</div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>La nav N1 est la vraie île : au survol, elle s'ouvre en panneau Accueil, comme sur ton Mac, et le titre s'efface. Le visiteur essaie l'app sans rien télécharger.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Sur mobile il n'y a pas de survol : il faut une ouverture au toucher ou en boucle.</p></div>
+        <div class="analysis-block is-pick"><h4>Prends-la si</h4><p>tu veux que les gens « touchent » Wasla tout de suite.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">B</div>
+        <div class="variant-meta">
+          <h2>Du chaos au calme</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> une histoire en 3 secondes : le problème, puis Wasla <b>· Perd</b> demande une animation propre, sinon ça fait brouillon</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">B · live : 9 notifications volent dans l'encoche</div>
+        <div class="preview"><div class="x-stage ib-stage"><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="ib-badge">9</span><span class="w-btn sm rose">Télécharger</span></div><div class="ib-card" style="left:40px;top:118px;--r:-4deg;--tx:385px;--ty:-122px;--d:0.00s"><span class="ib-tile" style="background:#25A35A"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.3789 2.27907 14.6926 2.78382 15.8877C3.06278 16.5481 3.20226 16.8784 3.21953 17.128C3.2368 17.3776 3.16334 17.6521 3.01642 18.2012L2 22L5.79877 20.9836C6.34788 20.8367 6.62244 20.7632 6.87202 20.7805C7.12161 20.7977 7.45185 20.9372 8.11235 21.2162C9.30745 21.7209 10.6211 22 12 22Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.58815 12.3773L9.45909 11.2956C9.82616 10.8397 10.2799 10.4153 10.3155 9.80826C10.3244 9.65494 10.2166 8.96657 10.0008 7.58986C9.91601 7.04881 9.41086 7 8.97332 7C8.40314 7 8.11805 7 7.83495 7.12931C7.47714 7.29275 7.10979 7.75231 7.02917 8.13733C6.96539 8.44196 7.01279 8.65187 7.10759 9.07169C7.51023 10.8548 8.45481 12.6158 9.91948 14.0805C11.3842 15.5452 13.1452 16.4898 14.9283 16.8924C15.3481 16.9872 15.558 17.0346 15.8627 16.9708C16.2477 16.8902 16.7072 16.5229 16.8707 16.165C17 15.8819 17 15.5969 17 15.0267C17 14.5891 16.9512 14.084 16.4101 13.9992C15.0334 13.7834 14.3451 13.6756 14.1917 13.6845C13.5847 13.7201 13.1603 14.1738 12.7044 14.5409L11.6227 15.4118" stroke="currentColor" stroke-width="1.5"/></svg></span></span><div><b>WhatsApp · Yassine</b><span>Salam, wach l-commande dyal ghda wajda ?</span></div></div><div class="ib-card" style="left:372px;top:176px;--r:3deg;--tx:53px;--ty:-180px;--d:0.06s"><span class="ib-tile" style="background:#C2412D"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M21.5 7.99976L14.0518 11.5596C12.747 12.1468 11.253 12.1468 9.94818 11.5596L2.5 7.99976" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9 4H15C18.2998 4 19.9497 4 20.9749 5.02513C22 6.05025 22 7.70017 22 11V13C22 16.2998 22 17.9497 20.9749 18.9749C19.9497 20 18.2998 20 15 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Gmail · Stripe</b><span>Your payout of $1,240.00 is on the way</span></div></div><div class="ib-card" style="left:812px;top:104px;--r:5deg;--tx:-387px;--ty:-108px;--d:0.12s"><span class="ib-tile" style="background:#5B3FD9"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M8.65309 9C5.18214 5.5 10.5125 3.75 12 2C13.4875 3.75 18.8179 5.5 15.3469 9H8.65309Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18 12V11C18 10.0572 18 9.58579 17.7071 9.29289C17.4142 9 16.9428 9 16 9H8C7.05719 9 6.58579 9 6.29289 9.29289C6 9.58579 6 10.0572 6 11V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 12H7C5.58579 12 4.87868 12 4.43934 12.4393C4 12.8787 4 13.5858 4 15V19C4 20.4142 4 21.1213 4.43934 21.5607C4.87868 22 5.58579 22 7 22H17C18.4142 22 19.1213 22 19.5607 21.5607C20 21.1213 20 20.4142 20 19V15C20 13.5858 20 12.8787 19.5607 12.4393C19.1213 12 18.4142 12 17 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.50009 22V19C9.48279 16 12 15 12 15C12 15 14.5172 16 14.4999 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Asr dans 5 min</b><span>Rabat · 15:02</span></div></div><div class="ib-card" style="left:64px;top:326px;--r:2deg;--tx:361px;--ty:-330px;--d:0.18s"><span class="ib-tile" style="background:#C2187A"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Instagram · zineb.k</b><span>a aimé ta story</span></div></div><div class="ib-card" style="left:826px;top:296px;--r:-3deg;--tx:-401px;--ty:-300px;--d:0.24s"><span class="ib-tile" style="background:#3A3747"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Copié</b><span>+212 6 12 34 56 78</span></div></div><div class="ib-card" style="left:418px;top:452px;--r:-2deg;--tx:7px;--ty:-456px;--d:0.30s"><span class="ib-tile" style="background:#1E9E4E"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M7 9.5C7 10.8807 5.88071 12 4.5 12C3.11929 12 2 10.8807 2 9.5C2 8.11929 3.11929 7 4.5 7C5.88071 7 7 8.11929 7 9.5ZM7 9.5V2C7.33333 2.5 7.6 4.6 10 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10.5" cy="19.5" r="2.5" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M13 19.5L13 11C13 10.09 13 9.63502 13.2466 9.35248C13.4932 9.06993 13.9938 9.00163 14.9949 8.86504C18.0085 8.45385 20.2013 7.19797 21.3696 6.42937C21.6498 6.24509 21.7898 6.15295 21.8949 6.20961C22 6.26627 22 6.43179 22 6.76283V17.9259" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 13C17.8 13 21 10.6667 22 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Ya Rayah</b><span>Dahmane El Harrachi</span></div></div><div class="ib-card" style="left:104px;top:548px;--r:4deg;--tx:321px;--ty:-552px;--d:0.36s"><span class="ib-tile" style="background:#2F6BFF"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M7 14L8.9954 11.6055C9.63153 10.8422 9.9496 10.4605 10.3333 10.4605C10.7171 10.4605 11.0351 10.8422 11.6713 11.6055L12.3287 12.3945C12.9649 13.1578 13.2829 13.5395 13.6667 13.5395C14.0504 13.5395 14.3685 13.1578 15.0046 12.3945L17 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.3789 2.27907 14.6926 2.78382 15.8877C3.06278 16.5481 3.20226 16.8784 3.21953 17.128C3.2368 17.3776 3.16334 17.6521 3.01642 18.2012L2 22L5.79877 20.9836C6.34788 20.8367 6.62244 20.7632 6.87202 20.7805C7.12161 20.7977 7.45185 20.9372 8.11235 21.2162C9.30745 21.7209 10.6211 22 12 22Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Messenger · Maman</b><span>Fin nta? 3ayet 3liya</span></div></div><div class="ib-card" style="left:770px;top:536px;--r:-5deg;--tx:-345px;--ty:-540px;--d:0.42s"><span class="ib-tile" style="background:#B7791F"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M11 6L21 6" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M11 12L21 12" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M11 18L21 18" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M3 7.39286C3 7.39286 4 8.04466 4.5 9C4.5 9 6 5.25 8 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3 18.3929C3 18.3929 4 19.0447 4.5 20C4.5 20 6 16.25 8 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></span></span><div><b>Tâche · 15h</b><span>Relancer le fournisseur</span></div></div><div class="ib-card" style="left:470px;top:612px;--r:2deg;--tx:-45px;--ty:-616px;--d:0.48s"><span class="ib-tile" style="background:#25A35A"><span class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.3789 2.27907 14.6926 2.78382 15.8877C3.06278 16.5481 3.20226 16.8784 3.21953 17.128C3.2368 17.3776 3.16334 17.6521 3.01642 18.2012L2 22L5.79877 20.9836C6.34788 20.8367 6.62244 20.7632 6.87202 20.7805C7.12161 20.7977 7.45185 20.9372 8.11235 21.2162C9.30745 21.7209 10.6211 22 12 22Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.58815 12.3773L9.45909 11.2956C9.82616 10.8397 10.2799 10.4153 10.3155 9.80826C10.3244 9.65494 10.2166 8.96657 10.0008 7.58986C9.91601 7.04881 9.41086 7 8.97332 7C8.40314 7 8.11805 7 7.83495 7.12931C7.47714 7.29275 7.10979 7.75231 7.02917 8.13733C6.96539 8.44196 7.01279 8.65187 7.10759 9.07169C7.51023 10.8548 8.45481 12.6158 9.91948 14.0805C11.3842 15.5452 13.1452 16.4898 14.9283 16.8924C15.3481 16.9872 15.558 17.0346 15.8627 16.9708C16.2477 16.8902 16.7072 16.5229 16.8707 16.165C17 15.8819 17 15.5969 17 15.0267C17 14.5891 16.9512 14.084 16.4101 13.9992C15.0334 13.7834 14.3451 13.6756 14.1917 13.6845C13.5847 13.7201 13.1603 14.1738 12.7044 14.5409L11.6227 15.4118" stroke="currentColor" stroke-width="1.5"/></svg></span></span><div><b>WhatsApp Business · Client</b><span>Bghit n3awed l-commande</span></div></div>
+  <div class="ib-t1"><h2 class="w-h1">Trop de fenêtres.<br>Une seule tête.</h2></div>
+  <div class="ib-t2 x-shadow"><span class="w-eyebrow"><i></i>Mac · Windows — bêta gratuite</span><h2 class="w-h1">Tout ton ordi,<br>dans une île.</h2><p class="w-p">Les 9 notifications sont rangées dans l'île. Tu les ouvres quand tu veux.</p><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div>
+  <span class="stage-cap">Live : la boucle tourne toute seule (au scroll sur le vrai site)</span>
+</div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>On commence par ton écran à 15 h (WhatsApp, Gmail, l'adhan, Instagram, un numéro copié…), puis tout est aspiré dans l'encoche, qui affiche « 9 ». Le ciel redevient calme et le titre arrive.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Les 9 cartes sont dessinées en HTML (pas des captures) : il faut qu'elles soient aussi propres que l'app.</p></div>
+        <div class="analysis-block is-pick"><h4>Prends-la si</h4><p>tu veux montrer le problème avant la solution.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">C</div>
+        <div class="variant-meta">
+          <h2>Ta journée</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le côté marocain : les 5 prières rythment la page <b>· Perd</b> 5 fonds à charger, et le sens n'est clair qu'après 2 changements</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">C · live : clique sur une prière (ça tourne aussi tout seul)</div>
+        <div class="preview"><div class="x-stage ic-stage" id="ic"><div class="ic-bg on" style="background-image:url(assets/bg-copilot.jpg)"></div><div class="ic-bg" style="background-image:url(assets/bg-messages.jpg)"></div><div class="ic-bg" style="background-image:url(assets/bg-salat.jpg)"></div><div class="ic-bg" style="background-image:url(assets/bg-hero.jpg)"></div><div class="ic-bg" style="background-image:url(assets/bg-download.jpg)"></div><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div>
+  <div class="ic-copy x-shadow"><span class="w-eyebrow"><i></i>Rabat · mardi 15 décembre</span><h2 class="w-h1">Ton ordi suit<br>ta journée.</h2><p class="w-p">Adhkar au réveil, messages au bureau, Coran le soir. Wasla te montre ce qui compte, à chaque prière.</p><div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div>
+  <img class="ic-ui wide on" src="assets/ui-rappel.webp" alt=""><img class="ic-ui wide" src="assets/ui-toast.webp" alt=""><img class="ic-ui " src="assets/ui-home.webp" alt=""><img class="ic-ui " src="assets/ui-salat.webp" alt=""><img class="ic-ui " src="assets/ui-messages.webp" alt=""><div class="ic-bar"><span class="ic-chip on" data-i="0">Fajr <small>05:50</small></span><span class="ic-chip" data-i="1">Dohr <small>12:27</small></span><span class="ic-chip" data-i="2">Asr <small>15:02</small></span><span class="ic-chip" data-i="3">Maghrib <small>17:24</small></span><span class="ic-chip" data-i="4">Icha <small>18:44</small></span></div>
+</div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Fajr à Casa en bleu, Dohr à Chefchaouen, Asr à Marrakech, Maghrib à Rabat, Icha au phare. À chaque prière, l'île montre ce qui compte : Adhkar, un message, le focus, Salat et Coran, Messages.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Si le visiteur ne prie pas, l'idée reste belle mais lui parle moins.</p></div>
+        <div class="analysis-block is-pick"><h4>Prends-la si</h4><p>tu veux que Wasla soit l'app d'ici, pas une copie d'app américaine.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">D</div>
+        <div class="variant-meta">
+          <h2>Le fil</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le nom Wasla (« le lien ») devient l'image <b>· Perd</b> plus abstrait : on ne voit pas l'app elle-même</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">D · live : les lignes partent de l'encoche vers les apps</div>
+        <div class="preview"><div class="x-stage id-stage"><div class="id-ar">وصلة</div><svg class="id-svg" viewBox="0 0 1140 720" preserveAspectRatio="none"><path id="idp0" class="id-line" style="animation-delay:0.00s" d="M556,56 V84 Q556,104 536,104 H172 Q152,104 152,124 V244"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="2.60s" repeatCount="indefinite"><mpath href="#idp0"/></animateMotion></circle><path id="idp1" class="id-line" style="animation-delay:0.12s" d="M563,56 V108 Q563,128 543,128 H132 Q112,128 112,148 V414"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="2.95s" repeatCount="indefinite"><mpath href="#idp1"/></animateMotion></circle><path id="idp2" class="id-line" style="animation-delay:0.24s" d="M570,56 V132 Q570,152 550,152 H202 Q182,152 182,172 V584"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="3.30s" repeatCount="indefinite"><mpath href="#idp2"/></animateMotion></circle><path id="idp3" class="id-line" style="animation-delay:0.36s" d="M584,56 V84 Q584,104 604,104 H968 Q988,104 988,124 V244"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="3.65s" repeatCount="indefinite"><mpath href="#idp3"/></animateMotion></circle><path id="idp4" class="id-line" style="animation-delay:0.48s" d="M591,56 V108 Q591,128 611,128 H1008 Q1028,128 1028,148 V414"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="4.00s" repeatCount="indefinite"><mpath href="#idp4"/></animateMotion></circle><path id="idp5" class="id-line" style="animation-delay:0.60s" d="M598,56 V132 Q598,152 618,152 H938 Q958,152 958,172 V584"/><circle r="4" fill="#fff"><animateMotion dur="2.6s" begin="4.35s" repeatCount="indefinite"><mpath href="#idp5"/></animateMotion></circle></svg><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div><div class="id-tile" style="left:120px;top:250px"><i style="animation-delay:0.00s"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 13.3789 2.27907 14.6926 2.78382 15.8877C3.06278 16.5481 3.20226 16.8784 3.21953 17.128C3.2368 17.3776 3.16334 17.6521 3.01642 18.2012L2 22L5.79877 20.9836C6.34788 20.8367 6.62244 20.7632 6.87202 20.7805C7.12161 20.7977 7.45185 20.9372 8.11235 21.2162C9.30745 21.7209 10.6211 22 12 22Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.58815 12.3773L9.45909 11.2956C9.82616 10.8397 10.2799 10.4153 10.3155 9.80826C10.3244 9.65494 10.2166 8.96657 10.0008 7.58986C9.91601 7.04881 9.41086 7 8.97332 7C8.40314 7 8.11805 7 7.83495 7.12931C7.47714 7.29275 7.10979 7.75231 7.02917 8.13733C6.96539 8.44196 7.01279 8.65187 7.10759 9.07169C7.51023 10.8548 8.45481 12.6158 9.91948 14.0805C11.3842 15.5452 13.1452 16.4898 14.9283 16.8924C15.3481 16.9872 15.558 17.0346 15.8627 16.9708C16.2477 16.8902 16.7072 16.5229 16.8707 16.165C17 15.8819 17 15.5969 17 15.0267C17 14.5891 16.9512 14.084 16.4101 13.9992C15.0334 13.7834 14.3451 13.6756 14.1917 13.6845C13.5847 13.7201 13.1603 14.1738 12.7044 14.5409L11.6227 15.4118" stroke="currentColor" stroke-width="1.5"/></svg></i><span>WhatsApp</span></div><div class="id-tile" style="left:80px;top:420px"><i style="animation-delay:0.12s"><svg viewBox="0 0 24 24" fill="none"><path d="M21.5 7.99976L14.0518 11.5596C12.747 12.1468 11.253 12.1468 9.94818 11.5596L2.5 7.99976" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9 4H15C18.2998 4 19.9497 4 20.9749 5.02513C22 6.05025 22 7.70017 22 11V13C22 16.2998 22 17.9497 20.9749 18.9749C19.9497 20 18.2998 20 15 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></i><span>Gmail</span></div><div class="id-tile" style="left:150px;top:590px"><i style="animation-delay:0.24s"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></i><span>Instagram</span></div><div class="id-tile" style="left:956px;top:250px"><i style="animation-delay:0.36s"><svg viewBox="0 0 24 24" fill="none"><path d="M8.65309 9C5.18214 5.5 10.5125 3.75 12 2C13.4875 3.75 18.8179 5.5 15.3469 9H8.65309Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18 12V11C18 10.0572 18 9.58579 17.7071 9.29289C17.4142 9 16.9428 9 16 9H8C7.05719 9 6.58579 9 6.29289 9.29289C6 9.58579 6 10.0572 6 11V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 12H7C5.58579 12 4.87868 12 4.43934 12.4393C4 12.8787 4 13.5858 4 15V19C4 20.4142 4 21.1213 4.43934 21.5607C4.87868 22 5.58579 22 7 22H17C18.4142 22 19.1213 22 19.5607 21.5607C20 21.1213 20 20.4142 20 19V15C20 13.5858 20 12.8787 19.5607 12.4393C19.1213 12 18.4142 12 17 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.50009 22V19C9.48279 16 12 15 12 15C12 15 14.5172 16 14.4999 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></i><span>Salat</span></div><div class="id-tile" style="left:996px;top:420px"><i style="animation-delay:0.48s"><svg viewBox="0 0 24 24" fill="none"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></i><span>Copié</span></div><div class="id-tile" style="left:926px;top:590px"><i style="animation-delay:0.60s"><svg viewBox="0 0 24 24" fill="none"><path d="M7 9.5C7 10.8807 5.88071 12 4.5 12C3.11929 12 2 10.8807 2 9.5C2 8.11929 3.11929 7 4.5 7C5.88071 7 7 8.11929 7 9.5ZM7 9.5V2C7.33333 2.5 7.6 4.6 10 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10.5" cy="19.5" r="2.5" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M13 19.5L13 11C13 10.09 13 9.63502 13.2466 9.35248C13.4932 9.06993 13.9938 9.00163 14.9949 8.86504C18.0085 8.45385 20.2013 7.19797 21.3696 6.42937C21.6498 6.24509 21.7898 6.15295 21.8949 6.20961C22 6.26627 22 6.43179 22 6.76283V17.9259" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 13C17.8 13 21 10.6667 22 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></i><span>Musique</span></div>
+  <div class="id-copy"><span class="w-eyebrow" style="color:#8E8A9C"><i></i>وصلة · « le lien »</span><h2 class="w-h1">Tout est relié,<br>en haut de l'écran.</h2><p class="w-p">WhatsApp, Gmail, Instagram, Salat, presse-papiers et musique arrivent au même endroit : l'île.</p><div class="x-btns"><span class="w-btn rose"> Télécharger pour Mac</span><span class="w-btn line">Voir comment</span></div></div>
+</div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>Des lignes roses partent de l'encoche comme un plan de métro vers WhatsApp, Gmail, Instagram, Salat, Copié et Musique. Derrière, « وصلة » en très grand.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Sans capture de l'app, il faut que la section suivante montre le produit tout de suite.</p></div>
+        <div class="analysis-block is-pick"><h4>Prends-la si</h4><p>tu veux une marque forte et mémorable plus qu'une démo.</p></div>
+      </div>
+    </section>
+    <section class="variant">
+      <div class="variant-head">
+        <div class="variant-letter">E</div>
+        <div class="variant-meta">
+          <h2>Zoom riad</h2>
+          <p class="variant-tradeoff"><b>Gagne</b> le plus cinéma : de l'île en gros plan à un riad entier <b>· Perd</b> une seule image Codex porte tout le hero</p>
+        </div>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame-bar">E · live : zoom arrière (au scroll sur le vrai site)</div>
+        <div class="preview"><div class="x-stage ie-stage"><div class="ie-scene"><div class="ie-screen"><img class="ie-isl" src="assets/ui-home.webp" alt=""><div class="ie-title">Tout ton ordi,<br>dans une île.<div class="x-btns"><span class="w-btn white"> Télécharger pour Mac</span><span class="w-btn glass">Voir comment</span></div></div></div></div><div class="na-notch"><span class="lk"><img src="assets/wasla-pink.png" alt="">wasla</span><span class="na-links"><span>Fonctions</span><span>Mac</span><span>Windows</span><span>Plus</span></span><span class="w-btn sm rose">Télécharger</span></div>
+  <span class="stage-cap ie-cap">0 s : plan serré sur l'île</span><span class="stage-cap ie-cap2">Au scroll : la caméra recule, un riad au coucher du soleil</span>
+</div></div>
+      </div>
+      <div class="variant-analysis">
+        <div class="analysis-block"><h4>Ce qui marche</h4><p>On part d'un gros plan sur l'île (nette, c'est la vraie capture), puis la caméra recule : un laptop dans un riad au coucher du soleil. Le titre est écrit sur l'écran du laptop, sur un fond uni.</p></div>
+        <div class="analysis-block is-risk"><h4>Le risque</h4><p>Le titre est petit (il vit dans l'écran) ; il faut le répéter en grand juste en dessous.</p></div>
+        <div class="analysis-block is-pick"><h4>Prends-la si</h4><p>tu veux une ouverture qu'on retient, comme une pub.</p></div>
+      </div>
+    </section>
+
+    <section class="decision">
+      <h3>Comment choisir</h3>
+      <p class="decision-sub">Choisis une idée (ou mélange-en deux, par exemple B puis A).</p>
+      <div class="decision-grid">
+        <div class="decision-cell"><b>A Survole l'encoche →</b><span>on touche l'app tout de suite.</span></div>
+        <div class="decision-cell"><b>B Du chaos au calme →</b><span>le problème, puis Wasla.</span></div>
+        <div class="decision-cell"><b>C Ta journée →</b><span>l'app d'ici, rythmée par les prières.</span></div>
+        <div class="decision-cell"><b>D Le fil →</b><span>la marque « le lien » d'abord.</span></div>
+        <div class="decision-cell"><b>E Zoom riad →</b><span>une ouverture de film.</span></div>
+      </div>
+    </section>
+
+  </main>
+<script>
+(()=>{const st=document.getElementById('ia'),n=document.getElementById('ia-n');let hov=false;const set=o=>{n.classList.toggle('open',o);st.classList.toggle('is-open',o)};n.addEventListener('mouseenter',()=>{hov=true;set(true)});n.addEventListener('mouseleave',()=>{hov=false;set(false)});let o=false;setInterval(()=>{if(!hov){o=!o;set(o)}},3400);
+const c=document.getElementById('ic'),bg=c.querySelectorAll('.ic-bg'),ui=c.querySelectorAll('.ic-ui'),ch=c.querySelectorAll('.ic-chip');let i=0,t;const go=k=>{i=k;[bg,ui,ch].forEach(l=>l.forEach((e,j)=>e.classList.toggle('on',j===k)))};const loop=()=>{clearInterval(t);t=setInterval(()=>go((i+1)%5),3200)};ch.forEach(e=>e.addEventListener('click',()=>{go(+e.dataset.i);loop()}));loop();})();
+</script>
+</body>
+</html>
