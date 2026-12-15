@@ -26,7 +26,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Island"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-mkdir -p "$APP/Contents/Resources/Art" && cp Resources/Art/*.png Resources/Art/*.jpg "$APP/Contents/Resources/Art/"
+mkdir -p "$APP/Contents/Resources/Art" && cp Resources/Art/*.png Resources/Art/*.jpg "$APP/Contents/Resources/Art/" && cp -R Resources/Art/h "$APP/Contents/Resources/Art/"
 [ -d Resources/Fonts ] && cp -R Resources/Fonts "$APP/Contents/Resources/"
 for d in Audio Quran Adhkar Bridge; do [ -d "Resources/$d" ] && cp -R "Resources/$d" "$APP/Contents/Resources/"; done
 cp Resources/SOURCES.md "$APP/Contents/Resources/"

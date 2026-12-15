@@ -346,3 +346,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--rose); outl
 .close-x { width: 32px; height: 32px; }
 .rappel .grow { min-width: 0; }
 .shortcuts { margin-top: 12px; line-height: 1.7; }
+
+/* language rows: their letters in a small tile, in place of a flag */
+.lang-glyph { display: inline-grid; place-items: center; flex: none; border-radius: 8px; background: rgba(255,255,255,.1); font-weight: 600; line-height: 1; }

@@ -1,12 +1,20 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
+import { ICONS, LANG_GLYPH } from './icons'
 
 // The pictures go through Vite (hashed files in /assets, like the code): served the same way on every platform.
 const ART = import.meta.glob('./art/*.{png,jpg}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 export const art = (name: string) => ART[`./art/${name}.png`] ?? ART[`./art/${name}.jpg`] ?? ''
 
-export const Art = ({ name, size = 28, style }: { name: string; size?: number; style?: CSSProperties }) => (
-  <img src={art(name)} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', ...style }} />
-)
+/** An icon by its d-* name: a Hugeicons line glyph in the text colour; pictures (backgrounds, logos) stay images.
+ *  `size` is the old picture box; the line glyph reads right at 60 % of it. */
+export const Art = ({ name, size = 28, style }: { name: string; size?: number; style?: CSSProperties }) => {
+  const ic = (ICONS as Record<string, IconSvgElement>)[name]
+  const g = Math.max(14, Math.round(size * 0.6))
+  if (ic) return <HugeiconsIcon icon={ic} size={g} color="currentColor" strokeWidth={1.6} style={{ flex: 'none', ...style }} />
+  if (LANG_GLYPH[name]) return <span className="lang-glyph" style={{ width: g, height: g, fontSize: g * 0.5, ...style }}>{LANG_GLYPH[name]}</span>
+  return <img src={art(name)} width={size} height={size} alt="" draggable={false} style={{ objectFit: 'contain', ...style }} />
+}
 
 /** The Wasla mark: two point-symmetric hooks (same geometry as the brand kit). */
 const HOOK = 'M125 0H252A70 70 0 0 1 322 70V100A21 21 0 0 1 301 121H191A75 75 0 0 0 116 196V237A8 8 0 0 1 108 245H100A100 100 0 0 1 0 145V125A125 125 0 0 1 125 0Z'

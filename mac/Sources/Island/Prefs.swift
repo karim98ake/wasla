@@ -152,11 +152,21 @@ enum Art {
         cache[name] = i
         return i
     }
-    /// A pixel sprite, kept crisp.
-    /// A 3D icon (d-*), drawn smooth; falls back to the pixel one (i-*) while the 3D set is missing.
+    /// Letters for the language icons (same as on Windows).
+    static let langGlyph = ["d-lang-ar": "ع", "d-lang-dar": "دا", "d-lang-en": "En", "d-lang-fr": "Fr"]
+    /// An icon (d-*): a Hugeicons line glyph (Art/h, made by windows/scripts/mac-icons.mjs) drawn in the text colour,
+    /// inside the same h×h box the old 3D icons used. Other names (the logo) stay full-colour pictures.
     static func icon(_ name: String, _ h: CGFloat) -> some View {
         Group {
-            if let i = image("\(name).png") ?? image("\(name.replacingOccurrences(of: "d-", with: "i-")).png") {
+            if let i = image("h/\(name).png") {
+                Image(nsImage: i).renderingMode(.template).interpolation(.high).resizable().aspectRatio(contentMode: .fit)
+                    .frame(width: h * 0.8, height: h * 0.8).frame(width: h, height: h)
+            } else if let g = langGlyph[name] {
+                Text(g).font(Fonts.t(h * 0.36, .semibold))
+                    .frame(width: h * 0.8, height: h * 0.8)
+                    .background(RoundedRectangle(cornerRadius: h * 0.22, style: .continuous).fill(.primary.opacity(0.1)))
+                    .frame(width: h, height: h)
+            } else if let i = image("\(name).png") {
                 Image(nsImage: i).interpolation(.high).resizable().aspectRatio(contentMode: .fit).frame(height: h)
             }
         }
