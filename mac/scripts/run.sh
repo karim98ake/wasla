@@ -26,6 +26,7 @@ if [ -z "$NO_LAUNCH" ] && [ -f "$MARK" ] && pgrep -xq Island && [ -z "${FORCE:-}
 fi
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Island"
+strip -S "$APP/Contents/MacOS/Island"   # the debug map holds the build folder's full path
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 mkdir -p "$APP/Contents/Resources/Art" && cp Resources/Art/*.png Resources/Art/*.jpg "$APP/Contents/Resources/Art/" && cp -R Resources/Art/h "$APP/Contents/Resources/Art/"
