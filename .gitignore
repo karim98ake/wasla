@@ -13,3 +13,5 @@ windows/src-tauri/gen/
 # both
 .DS_Store
 node_modules/
+# Codex image-generation logs (local paths)
+*.log

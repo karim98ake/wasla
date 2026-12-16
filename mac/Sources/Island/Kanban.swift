@@ -21,8 +21,11 @@ struct KanbanView: View {
     static func color(_ s: Tache.Statut) -> Color {
         switch s { case .aFaire: K.blue; case .enCours: K.amber; case .bloque: K.red; case .fait: K.green }
     }
-    static func color(projet p: String) -> Color {
-        switch p { case "store": K.orange; case "ai": K.purple; case "com": K.blue; case "pay": K.green; case "island": K.cyan; default: K.gray2 }
+    /// One colour per project, by its place in the board's list: up to five projects never share one.
+    func color(projet p: String) -> Color {
+        let palette = [K.orange, K.purple, K.blue, K.green, K.cyan]
+        guard let i = projets.firstIndex(of: p) else { return K.gray2 }
+        return palette[i % palette.count]
     }
 
     var projets: [String] { Array(Set(taches.map(\.projet))).sorted() }
@@ -159,9 +162,9 @@ struct KanbanView: View {
                 Text(String(first)).font(.system(size: 11)).foregroundStyle(K.gray2).lineLimit(t.statut == .bloque ? 2 : 1)
             }
             HStack(spacing: 6) {
-                Text(t.projet).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Self.color(projet: t.projet))
+                Text(t.projet).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(color(projet: t.projet))
                     .padding(.horizontal, 7).frame(height: 18)
-                    .background(Self.color(projet: t.projet).opacity(0.14), in: RoundedRectangle(cornerRadius: 5))
+                    .background(color(projet: t.projet).opacity(0.14), in: RoundedRectangle(cornerRadius: 5))
                 Spacer()
                 if t.statut == .fait {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(K.green)
@@ -235,21 +238,21 @@ struct KanbanView: View {
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
-    /// Only for the picture he checks before the board is wired: made-up cards, not his tasks.
+    /// Made-up cards for the `--render taches` picture (main.swift); never shown in the app.
     static let sample: [Tache] = {
         func t(_ n: Int, _ titre: String, _ p: String, _ s: Tache.Statut, _ cree: String, _ notes: String = "", fait: String? = nil) -> Tache {
             Tache(id: "ex-\(n).md", titre: titre, projet: p, statut: s, cree: cree, fait: fait, notes: notes)
         }
         return [
-            t(1, "Lier la carte KAST au compte", "pay", .aFaire, "2026-12-06", "Identifiant KAST de la carte, puis « Lier la carte »."),
-            t(2, "Rapport fournisseurs : trouvés / 422", "store", .aFaire, "2026-12-09"),
-            t(3, "Validation par marché : règles par pays", "store", .aFaire, "2026-12-10", "Points de Zakaria, 9 déc."),
-            t(4, "Trésorerie KAST : commit + PR", "pay", .enCours, "2026-12-08", "Branche feat/kast-treasury, 39 fichiers."),
-            t(5, "Board des tâches dans l'Island", "island", .enCours, "2026-12-10"),
-            t(6, "VPS : KAST, sauvegardes R2", "com", .bloque, "2026-12-09", "Accès SSH refusé : il faut la clé du serveur."),
-            t(7, "Photo vérifiée + Labo photo", "store", .fait, "2026-12-08", fait: "2026-12-10"),
-            t(8, "Statut des sessions Claude", "island", .fait, "2026-12-09", fait: "2026-12-10"),
-            t(9, "Recharge : popup dans l'app pub", "ai", .fait, "2026-12-03", fait: "2026-12-05"),
+            t(1, "Envoyer le devis au client", "boutique", .aFaire, "2026-12-06", "Prix et délai de livraison."),
+            t(2, "Photos des nouveaux produits", "boutique", .aFaire, "2026-12-09"),
+            t(3, "Préparer la réunion de lundi", "perso", .aFaire, "2026-12-10", "Trois questions à poser."),
+            t(4, "Page d'accueil : nouvelle version", "site", .enCours, "2026-12-08", "Hero et section prix."),
+            t(5, "Board des tâches dans Wasla", "wasla", .enCours, "2026-12-10"),
+            t(6, "Mise à jour du serveur", "site", .bloque, "2026-12-09", "En attente de l'accès."),
+            t(7, "Facture de novembre", "perso", .fait, "2026-12-08", fait: "2026-12-10"),
+            t(8, "Statut des sessions Claude", "wasla", .fait, "2026-12-09", fait: "2026-12-10"),
+            t(9, "Traduction en arabe", "wasla", .fait, "2026-12-03", fait: "2026-12-05"),
         ]
     }()
 }
