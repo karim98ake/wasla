@@ -16,9 +16,18 @@ cta.setAttribute('download', '')
 cta.prepend(document.querySelector(`.plat[data-os="${isWin ? 'win' : 'mac'}"] svg`).cloneNode(true))
 document.querySelector(`.plat[data-os="${isWin ? 'win' : 'mac'}"]`).classList.add('me')
 
+// ── once a download starts, show how to install it (macOS blocks the first launch)
+document.querySelectorAll('a[href^="/downloads/"]').forEach((a) => a.addEventListener('click', () => {
+  const os = a.getAttribute('href').endsWith('.exe') ? 'win' : 'mac'
+  document.querySelector(`.plat[data-os="${os}"] details`).open = true
+  if (a.closest('.plat')) return
+  setTimeout(() => lenis ? lenis.scrollTo('#telecharger', { duration: 1.2 }) : document.getElementById('telecharger').scrollIntoView({ behavior: 'smooth' }), 400)
+}))
+
 // ── smooth scroll, driven by GSAP's clock
+let lenis = null
 if (!reduce) {
-  const lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+  lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((t) => lenis.raf(t * 1000))
   gsap.ticker.lagSmoothing(0)

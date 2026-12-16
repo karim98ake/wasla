@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Build Island, wrap it in Island.app (no Dock icon), sign it ad hoc and start it.
 # Usage: scripts/run.sh          (release build)
+#        APP=build/dist/Wasla.app NO_LAUNCH=1 scripts/run.sh   (bundle only, Island keeps running; see package.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,10 +17,11 @@ fi
 if ! swift build -c release 2>&1 | grep -v "^\[" ; then :; fi
 swift build -c release >/dev/null 2>&1 || { echo "Build échoué : voir les erreurs au-dessus."; exit 1; }
 BIN=".build/release/Island"
-APP="build/Island.app"
+APP="${APP:-build/Island.app}"
+NO_LAUNCH="${NO_LAUNCH:-}"
 # never cut a « Hder » recording: its marker file exists while it runs
 MARK="$HOME/Library/Application Support/Island/hder/recording"
-if [ -f "$MARK" ] && pgrep -xq Island && [ -z "$FORCE" ]; then
+if [ -z "$NO_LAUNCH" ] && [ -f "$MARK" ] && pgrep -xq Island && [ -z "${FORCE:-}" ]; then
   echo "Hder kaysjjel daba: ma n3awedch nlanci Island (FORCE=1 ila bghiti)."; exit 1
 fi
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -45,6 +47,7 @@ if [ -f "$SIGN/island.keychain-db" ] && [ -f "$SIGN/pass" ]; then
 else
   codesign --force --sign - --identifier ma.karim.island "$APP" >/dev/null
 fi
+[ -n "$NO_LAUNCH" ] && { echo "App prête (pas lancée) : $APP"; exit 0; }
 pkill -x Island 2>/dev/null || true
 sleep 0.3
 open "$APP"
