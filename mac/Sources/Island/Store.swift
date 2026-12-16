@@ -15,6 +15,7 @@ enum Store {
     }()
     static func day(_ d: Date = Date()) -> String { dayFormat.string(from: d) }
 
+    /// What the app did, for debugging: kinds and counts only, never the words of a message, a reminder or a note.
     static func log(_ s: String) {
         let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Island.log")
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm:ss"

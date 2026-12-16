@@ -22,7 +22,7 @@ if CommandLine.arguments.dropFirst().first == "--render-notch", CommandLine.argu
             ui.open = false; SmartClip.shared.copied(String(a[2].dropFirst(6)))
         } else if a[2] == "copilot" {
             let c = Copilot.shared
-            c.active = true; c.showing = true; c.ready = true; c.project = .init(path: "/x/adpromax-store"); c.topic = "Paiement COD et livraison"
+            c.active = true; c.showing = true; c.ready = true; c.project = .init(path: "/x/ma-boutique"); c.topic = "Paiement COD et livraison"
             c.answer = "Oui: la commande passe en « confirmée » quand le livreur scanne, c'est dans orders/confirm.ts. Le délai est 48 h."
             c.ask = ["Chkoun ghadi ytesti l-flow dyal l-annulation?", "Wach l-livreur 3ndo l'app wla ghir SMS?", "Ch7al mn commande f nhar kat9leb?"]
             c.follow = ["Wach bghiti nzidou relance WhatsApp automatique?"]; c.lastSeconds = 2.4

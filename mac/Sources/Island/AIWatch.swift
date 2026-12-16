@@ -38,6 +38,10 @@ final class AIWatch: ObservableObject {
     }
 
     func refresh() {
+        guard Prefs.aiOn else {
+            codexWeek = nil; codexFive = nil; codexRuns = []; week = [:]; antigravityOn = false; cursorOn = false
+            return
+        }
         Task.detached(priority: .utility) {
             let r = Self.scan()
             await MainActor.run {

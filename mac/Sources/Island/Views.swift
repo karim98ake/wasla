@@ -467,10 +467,11 @@ struct PaneView: View {
                 HStack(spacing: 6) {
                     button("Copier", filled: true) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string); Store.log("rapport copied") }
                     button("Rje3") { m.rapport = nil }
+                    button(Prefs.projectRoots.isEmpty ? "Choisir les repos" : "Repos") { Prefs.pickProjectRoots(); m.makeRapport() }
                 }.padding(.top, 10)
             } else {
                 if open.isEmpty {
-                    Text("Ma kayn 7ta tâche. Zid fichier .md f Karim/taches (wla goul l-Claude yzidha).")
+                    Text("Ma kayn 7ta tâche. Zid fichier .md f « Dossier » (wla goul l-Claude yzidha).")
                         .foregroundStyle(K.gray2).fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(m.nextByProject, id: \.0) { p, t, blocked in

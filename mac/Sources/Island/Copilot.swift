@@ -44,14 +44,14 @@ final class Copilot: ObservableObject {
     var recent: [Project] {
         (UserDefaults.standard.stringArray(forKey: "n.copilotRecent") ?? []).filter { FileManager.default.fileExists(atPath: $0) }.map(Project.init)
     }
-    /// Folders that look like projects in the usual places (Desktop/Dev, Desktop/Karim, two levels).
+    /// Folders that look like projects in the folders he picked (Prefs.projectRoots, two levels).
     var found: [Project] {
-        let fm = FileManager.default, home = fm.homeDirectoryForCurrentUser.path
+        let fm = FileManager.default
         var out: [String] = []
         func isProject(_ p: String) -> Bool {
             ["package.json", ".git", "Package.swift", "CLAUDE.md", "pyproject.toml", "go.mod", "Cargo.toml"].contains { fm.fileExists(atPath: p + "/" + $0) }
         }
-        for root in [home + "/Desktop/Dev", home + "/Desktop/Karim", home + "/Projects", home + "/Developer"] {
+        for root in Prefs.projectRoots.map(\.path) {
             for a in ((try? fm.contentsOfDirectory(atPath: root)) ?? []).sorted() where !a.hasPrefix(".") {
                 let p = root + "/" + a
                 if isProject(p) { out.append(p) }
@@ -104,7 +104,7 @@ final class Copilot: ObservableObject {
         // the ears: Hder in copilot mode, and every new sentence goes to the session
         rec.start(.copilot)
         sub = rec.$lines.receive(on: RunLoop.main).sink { [weak self] _ in self?.linesChanged() }
-        Store.log("copilot start \(p.name) model \(precise ? "sonnet" : "haiku")")
+        Store.log("copilot start model \(precise ? "sonnet" : "haiku")")
     }
 
     func stop() {

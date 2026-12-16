@@ -103,10 +103,12 @@ final class SystemInfo: ObservableObject {
             ram = Int(used / Double(ProcessInfo.processInfo.physicalMemory) * 100)
         }
     }
-    /// Open-Meteo (no key), for Rabat, the same place as the prayer times.
+    /// Open-Meteo (no key), near the place of the prayer times. Only a rounded point leaves the Mac
+    /// (one decimal, about 10 km); the prayer times keep the exact one.
     func weather() {
         let p = Salat.here
-        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(p.lat)&longitude=\(p.lng)&current=temperature_2m,weather_code") else { return }
+        let lat = String(format: "%.1f", p.lat), lng = String(format: "%.1f", p.lng)
+        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lng)&current=temperature_2m,weather_code") else { return }
         URLSession.shared.dataTask(with: url) { d, _, _ in
             guard let d, let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let cur = j["current"] as? [String: Any] else { return }
             let t = (cur["temperature_2m"] as? NSNumber)?.doubleValue, code = (cur["weather_code"] as? NSNumber)?.intValue

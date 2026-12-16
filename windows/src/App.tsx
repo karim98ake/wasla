@@ -54,7 +54,8 @@ export function left(ms: number) {
 async function fetchWeather() {
   const p = get().place
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,weather_code`)
+    // only a rounded point leaves the PC (one decimal, about 10 km); the prayer times keep the exact one
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(1)}&longitude=${p.lng.toFixed(1)}&current=temperature_2m,weather_code`)
     const j = await r.json()
     set({ weather: { temp: Math.round(j.current.temperature_2m), code: j.current.weather_code } })
   } catch { /* offline: no weather shown */ }

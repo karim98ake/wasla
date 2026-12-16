@@ -64,8 +64,7 @@ final class Darija: @unchecked Sendable {
     // MARK: on q
     private func start() {
         guard proc == nil, !starting else { return }
-        guard let script = Bundle.main.url(forResource: "serve", withExtension: "py", subdirectory: "Darija")
-                ?? Optional(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/Karim/island/scripts/darija/serve.py")),
+        guard let script = Bundle.main.url(forResource: "serve", withExtension: "py", subdirectory: "Darija"),
               FileManager.default.fileExists(atPath: script.path) else { return }
         starting = true
         let p = Process(), i = Pipe(), o = Pipe()

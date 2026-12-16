@@ -131,7 +131,7 @@ final class Messages: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
             let heavy = mb > (account(id)?.kind == .whatsapp ? 2000 : 1500)
             if economy, hidden, !busy, age > 3600, heavy || age > 6 * 3600 {
                 v.reload(); loadedAt[id] = Date()
-                Store.log("messages economy reload \(account(id)?.name ?? "?") \(mb) Mo")
+                Store.log("messages economy reload \(account(id)?.kind.rawValue ?? "?") \(mb) Mo")
             }
         }
     }

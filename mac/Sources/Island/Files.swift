@@ -218,7 +218,7 @@ final class Files: ObservableObject {
                 self.busy[src.path] = nil
                 if ok, FileManager.default.fileExists(atPath: r.path) { Clipboard.shared.park([r]); self.say("✓ \(r.lastPathComponent)") }
                 else { self.say("Ma tbeddelch \(src.lastPathComponent) → \(t.title)") }
-                Store.log("convert \(src.lastPathComponent) → \(t.ext) ok=\(ok)")
+                Store.log("convert \(src.pathExtension) → \(t.ext) ok=\(ok)")
             }
         }
     }

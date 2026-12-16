@@ -30,12 +30,43 @@
       }
     ],
     "security": {
-      "csp": null,
+      "csp": {
+        "default-src": "'self' asset: http://asset.localhost",
+        "script-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost https://api.open-meteo.com https://geocoding-api.open-meteo.com https://open.er-api.com",
+        "img-src": "'self' asset: http://asset.localhost blob: data:",
+        "media-src": "'self' asset: http://asset.localhost https://www.hisnmuslim.com https://server8.mp3quran.net",
+        "style-src": "'self' 'unsafe-inline' https://api.fontshare.com https://fonts.googleapis.com",
+        "font-src": "'self' data: https://cdn.fontshare.com https://fonts.gstatic.com",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "frame-src": "'none'",
+        "form-action": "'none'"
+      },
+      "devCsp": null,
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ],
       "assetProtocol": {
         "enable": true,
-        "scope": [
-          "**"
-        ]
+        "scope": {
+          "allow": [
+            "$HOME/**",
+            "$TEMP/**"
+          ],
+          "deny": [
+            "$HOME/.ssh/**",
+            "$HOME/.aws/**",
+            "$HOME/.gnupg/**",
+            "$HOME/.config/**",
+            "$DATA/Microsoft/**",
+            "$LOCALDATA/Microsoft/**",
+            "$DATA/Mozilla/**",
+            "$LOCALDATA/Google/**",
+            "$LOCALDATA/BraveSoftware/**",
+            "$APPLOCALDATA/EBWebView/**"
+          ]
+        }
       }
     }
   },
@@ -53,7 +84,7 @@
       "icons/icon.ico"
     ],
     "publisher": "Wasla",
-    "shortDescription": "L'\u00eele de ton \u00e9cran",
+    "shortDescription": "L'île de ton écran",
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"

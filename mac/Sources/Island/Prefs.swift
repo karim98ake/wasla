@@ -38,6 +38,25 @@ final class Prefs: ObservableObject {
     var muslim: Bool { faith == .islam }
     /// Readable from any thread (the reminders and adhan checks).
     nonisolated static var muslimNow: Bool { (UserDefaults.standard.string(forKey: "n.faith") ?? "islam") == "islam" }
+    /// Tabs a new user starts without: the IA tab reads other apps' files (~/.claude, ~/.codex) and runs
+    /// claude-swap, so it waits until he turns it on.
+    nonisolated static let newUserTabsOff = ["agents"]
+    /// The IA tab is on: the only switch for every read of Claude or Codex files and every claude-swap call.
+    nonisolated static var aiOn: Bool { !(UserDefaults.standard.stringArray(forKey: "n.tabsOff") ?? newUserTabsOff).contains("agents") }
+    /// Folders he picked for his code (the daily report's commits, the Copilot list). Empty for a new user:
+    /// the app looks in no folder on its own.
+    nonisolated static var projectRoots: [URL] {
+        (UserDefaults.standard.stringArray(forKey: "n.projectRoots") ?? []).map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath) }
+    }
+    nonisolated static func setProjectRoots(_ urls: [URL]) { UserDefaults.standard.set(urls.map(\.path), forKey: "n.projectRoots") }
+    /// He picks the folders that hold his code (one or more); the report and the Copilot list read only those.
+    static func pickProjectRoots() {
+        let o = NSOpenPanel(); o.canChooseDirectories = true; o.canChooseFiles = false; o.allowsMultipleSelection = true
+        o.message = "Les dossiers où sont tes projets (git)"
+        o.directoryURL = projectRoots.first
+        NSApp.activate(ignoringOtherApps: true)
+        if o.runModal() == .OK, !o.urls.isEmpty { setProjectRoots(o.urls) }
+    }
 
     private init() {
         let d = UserDefaults.standard
@@ -57,8 +76,8 @@ final class Prefs: ObservableObject {
         name = d.string(forKey: "n.name") ?? ""
         faith = get("faith", Faith.islam)
         goals = d.stringArray(forKey: "n.goals") ?? []
-        tabsOff = d.stringArray(forKey: "n.tabsOff") ?? []
-        onboarded = d.object(forKey: "n.onboarded") as? Bool ?? false
+        tabsOff = d.stringArray(forKey: "n.tabsOff") ?? Self.newUserTabsOff
+        onboarded = d.bool(forKey: "n.onboarded")
         city = d.string(forKey: "n.city") ?? "Rabat"
     }
     private func save(_ k: String, _ v: String) { UserDefaults.standard.set(v, forKey: "n.\(k)") }

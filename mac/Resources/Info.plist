@@ -18,8 +18,8 @@
     <key>NSCalendarsUsageDescription</key><string>Wasla kayqra réunions dyalek bach yfekkrek 10 d9aye9 9bel.</string>
     <key>NSRemindersFullAccessUsageDescription</key><string>Wasla kaydir rappels li katgoulhom b sotek, w kaybano 7ta f l-iPhone.</string>
     <key>NSRemindersUsageDescription</key><string>Wasla kaydir rappels li katgoulhom b sotek.</string>
-    <key>NSLocationWhenInUseUsageDescription</key><string>Wasla kayl9a mdintek bach y7seb w9at salat w l-jaw. Ma kaysifet walo.</string>
-    <key>NSLocationUsageDescription</key><string>Wasla kayl9a mdintek bach y7seb w9at salat w l-jaw.</string>
+    <key>NSLocationWhenInUseUsageDescription</key><string>Wasla kat3ref mdintek bach t7seb w9at salat f l-Mac w tjib l-jaw. L-jaw kaytsift ghir blasa ta9riban (±10 km) l open-meteo.com.</string>
+    <key>NSLocationUsageDescription</key><string>Wasla kat3ref mdintek bach t7seb w9at salat f l-Mac w tjib l-jaw. L-jaw kaytsift ghir blasa ta9riban (±10 km) l open-meteo.com.</string>
     <key>NSCameraUsageDescription</key><string>Wasla kaywerrik rassek f l-caméra (miroir) 9bel ma tdkhol l chi meet. Ma kaysjjel walo.</string>
     <key>NSMicrophoneUsageDescription</key><string>Wasla kat-sme3 lik mli katclicki « Hder » bach tfhem chnou bghiti.</string>
 </dict>

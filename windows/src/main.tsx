@@ -4,19 +4,20 @@ import { set, uid } from './store'
 import './styles.css'
 
 // Preview outside the app (a plain browser, for screenshots): ?preview=open&tab=home | toast | prayer | onboard
+// Dev server only: the demo people and links never reach the installer.
 const q = new URLSearchParams(location.search)
 const pv = q.get('preview')
-if (pv && !('__TAURI_INTERNALS__' in window)) {
+if (import.meta.env.DEV && pv && !('__TAURI_INTERNALS__' in window)) {
   document.body.style.background = q.get('bg') || '#cfd3dc'
   const acc = [{ id: 'a1', kind: 'whatsapp' as const, name: 'WhatsApp' }, { id: 'a2', kind: 'gmail' as const, name: 'Gmail' }]
   const feed = [
-    { id: uid(), account: 'a1', nid: 'n1', title: 'Yassine', body: 'Salam, wach l-commande dyal ghda wajda ?', at: Date.now() - 60e3 },
+    { id: uid(), account: 'a1', nid: 'n1', title: 'Salma', body: 'Salam, wach l-commande dyal ghda wajda ?', at: Date.now() - 60e3 },
     { id: uid(), account: 'a2', nid: 'n2', title: 'Stripe', body: 'Your payout of $1,240.00 is on the way', at: Date.now() - 600e3 },
     { id: uid(), account: 'a1', nid: 'n3', title: 'Maman', body: 'Fin nta? 3ayet 3liya', at: Date.now() - 3600e3 },
   ]
   set({ onboarded: pv !== 'onboard', accounts: acc, feed, unread: { a1: 2 }, weather: { temp: 14, code: 2 },
     clips: [
-      { id: uid(), kind: 'text', text: 'https://adpromax.com/pay?utm_source=x', at: Date.now() - 60e3, pinned: true },
+      { id: uid(), kind: 'text', text: 'https://example.com/produit?utm_source=x', at: Date.now() - 60e3, pinned: true },
       { id: uid(), kind: 'text', text: 'Salam, l-commande ghadi twsel ghda m3a 10h', at: Date.now() - 120e3 },
       { id: uid(), kind: 'text', text: '+212 6 12 34 56 78', at: Date.now() - 300e3 },
       { id: uid(), kind: 'text', text: 'npm run tauri dev', at: Date.now() - 900e3 },

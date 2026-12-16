@@ -10,7 +10,8 @@ final class Onboarding: ObservableObject {
     @Published var step: Step = .welcome
     @Published var forward = true
     @Published var goals: Set<String> = []
-    @Published var tabsOn: Set<String> = ["messages", "clip", "files", "tools", "cam", "agents", "quran"]
+    static let allTabs = ["messages", "clip", "files", "tools", "cam", "agents", "quran"]
+    @Published var tabsOn: Set<String> = Set(Onboarding.allTabs).subtracting(Prefs.shared.tabsOff)
     @Published var cityPicked: String?
 
     struct City { let name: String; let lat: Double; let lng: Double }
@@ -57,13 +58,13 @@ final class Onboarding: ObservableObject {
     func finish() {
         let p = Prefs.shared
         p.goals = Array(goals)
-        p.tabsOff = ["messages", "clip", "files", "tools", "cam", "agents", "quran"].filter { !tabsOn.contains($0) }
+        p.tabsOff = Self.allTabs.filter { !tabsOn.contains($0) }
         let defis = Self.goalsFor(p.faith).filter { goals.contains($0.id) }.map { Defi(id: $0.id, text: L.t($0.word + "D")) }
         if !defis.isEmpty { Store.writeJSON("defis.json", defis) }
         p.onboarded = true
         Store.log("onboarding done faith=\(p.faith.rawValue) goals=\(goals.count) tabs=\(tabsOn.count)")
     }
-    func restart() { step = .welcome; Prefs.shared.onboarded = false }
+    func restart() { step = .welcome; tabsOn = Set(Self.allTabs).subtracting(Prefs.shared.tabsOff); Prefs.shared.onboarded = false }
 }
 
 struct OnboardingView: View {

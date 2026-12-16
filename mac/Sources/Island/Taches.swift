@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tasks as one Markdown file each in ~/Desktop/Karim/taches (outside his repos, so they stay clean).
+/// Tasks as one Markdown file each in the tasks folder (Taches.dir; outside his repos, so they stay clean).
 /// The island reads the folder every few seconds; Claude, or he, can write and move tasks by editing
 /// the files. Format, top of each file:
 ///
@@ -26,9 +26,10 @@ struct Tache: Identifiable, Equatable {
 }
 
 enum Taches {
-    /// ISLAND_TACHES_DIR points it elsewhere (tests).
+    /// ISLAND_TACHES_DIR (tests), else the folder he picked (n.tachesDir), else the app's own folder.
     static let dir = ProcessInfo.processInfo.environment["ISLAND_TACHES_DIR"].map { URL(fileURLWithPath: $0) }
-        ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/Karim/taches")
+        ?? UserDefaults.standard.string(forKey: "n.tachesDir").map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath) }
+        ?? Store.dir.appendingPathComponent("taches")
 
     static let readme = """
     # Tâches
@@ -38,7 +39,7 @@ enum Taches {
     ```
     ---
     titre: Ce qu'il faut faire, en une ligne
-    projet: store | ai | com | pay | island | perso
+    projet: le nom court du projet (perso, boutique…)
     statut: a-faire | en-cours | bloque | fait
     cree: AAAA-MM-JJ
     fait: AAAA-MM-JJ   (quand statut = fait)
@@ -115,11 +116,10 @@ enum Taches {
 /// « Rapport du jour » for his manager: French, short, from today's commits and the tasks moved to
 /// Fait, plus what is still going on or blocked. Never sent: he copies it.
 enum Rapport {
-    /// The git repositories under ~/Desktop/Dev and ~/Desktop/Karim (two levels down), found once.
-    static let repos: [URL] = {
-        let home = FileManager.default.homeDirectoryForCurrentUser
+    /// The git repositories in the folders he picked (Prefs.projectRoots, three levels down). None picked: none read.
+    static var repos: [URL] {
         var out: [URL] = []
-        for root in ["Desktop/Dev", "Desktop/Karim"].map(home.appendingPathComponent) {
+        for root in Prefs.projectRoots {
             var level = [root]
             for _ in 0..<3 {
                 var next: [URL] = []
@@ -132,7 +132,7 @@ enum Rapport {
             }
         }
         return out
-    }()
+    }
 
     static func commits(in repo: URL) -> [String] {
         func git(_ args: [String]) -> String {

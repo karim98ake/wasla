@@ -421,7 +421,7 @@ final class HderRecorder: ObservableObject {
         Task.detached {
             let (n, why) = Hder.summarize(text, in: d)
             await MainActor.run {
-                if let n { self.note = n; Hder.save(n, lines: l, in: d); self.phase = .done; Store.log("hder note \(n.titre)"); self.onNote?(d) }
+                if let n { self.note = n; Hder.save(n, lines: l, in: d); self.phase = .done; Store.log("hder note ready"); self.onNote?(d) }
                 else { self.phase = .failed(why); Store.log("hder summary failed: \(why.prefix(200))") }
             }
         }

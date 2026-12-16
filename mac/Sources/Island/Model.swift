@@ -108,7 +108,7 @@ final class Model: ObservableObject {
         UserDefaults.standard.set(2, forKey: "blocksVersion")
         visible = v
         pagesRead = UserDefaults.standard.integer(forKey: "pagesRead")
-        sessions = SessionReader.read()
+        sessions = Prefs.aiOn ? SessionReader.read() : []
         // prayers already past at launch are not announced (a relaunch within 2 minutes of one still is)
         for (p, t) in Salat.times(for: now) where t <= now.addingTimeInterval(-120) { announced.insert(key(p, t)) }
         Taches.ensureFolder()
@@ -135,6 +135,7 @@ final class Model: ObservableObject {
     var active: ClaudeAccount? { accounts?.first { $0.active } ?? accounts?.first }
     private var warnedAt: Double = 0
     func refreshAccounts() async {
+        guard Prefs.aiOn else { accounts = nil; return }
         guard let list = await ClaudeSwap.accounts() else { return }
         accounts = list
         accountsAt = Date()
@@ -163,10 +164,10 @@ final class Model: ObservableObject {
     private func pollSessions() {
         guard !reading else { return }
         reading = true
-        let ask = answerFromIsland
+        let on = Prefs.aiOn, ask = on && answerFromIsland
         Self.reader.async {
             let pending = ask ? Permissions.pending() : []
-            let fresh = SessionReader.read()
+            let fresh = on ? SessionReader.read() : []
             onMain { [weak self] in self?.reading = false; self?.applySessions(fresh, pending, ask) }
         }
     }
@@ -255,11 +256,11 @@ final class Model: ObservableObject {
     }
     func done(_ a: Alert) {
         if let id = a.rappel { markRappel(id) }
-        Store.log("done \(a.rappel ?? a.text)")
+        Store.log("done \(a.kind)")
         dismissAlert()
     }
     /// « Mn b3d »: it comes back in 45 minutes (the ones that nag) or not today (the others).
-    func later(_ a: Alert) { Store.log("later \(a.rappel ?? a.text)"); dismissAlert() }
+    func later(_ a: Alert) { Store.log("later \(a.kind)"); dismissAlert() }
 
     func markRappel(_ id: String) { Rappels.markDone(id); objectWillChange.send(); Store.log("rappel \(id) done") }
     /// The Rappels pane: the day's main reminders, then the Quran hours.
@@ -434,7 +435,7 @@ final class Model: ObservableObject {
         if let cur = alert, cur.prio > a.prio {
             // a session that finishes while another one asks: no picture, but still its sound
             if let sound, cur.kind != .adhan { Sound.play(sound) }
-            Store.log("alert held back \(a.kind) \(a.rappel ?? a.text)")
+            Store.log("alert held back \(a.kind)")
             return false
         }
         if alert?.kind == .adhan, a.kind != .adhan, Sound.adhanPlaying { return false }
@@ -443,7 +444,7 @@ final class Model: ObservableObject {
         show(a, for: seconds)
         if a.prio <= 3 { lastSoft = Date() }
         if let sound { Sound.play(sound) }
-        Store.log("alert \(a.kind) \(a.rappel ?? a.text)")
+        Store.log("alert \(a.kind)")
         return true
     }
     private var lastSoft: Date?
