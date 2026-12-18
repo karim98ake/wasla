@@ -496,7 +496,8 @@ enum Sound {
     private static var adhan: NSSound?
 
     private static func url(_ k: Kind) -> URL? {
-        Bundle.main.url(forResource: k == .adhanFajr ? "adhan-fajr" : "adhan", withExtension: "mp3", subdirectory: "Audio")
+        if k == .adhan, let mine = Prefs.adhanFileNow { return mine }
+        return Bundle.main.url(forResource: k == .adhanFajr ? "adhan-fajr" : "adhan", withExtension: "mp3", subdirectory: "Audio")
     }
     static func play(_ k: Kind) {
         // the adhan recordings are in Resources/Audio (see Resources/SOURCES.md); a system sound if one is missing

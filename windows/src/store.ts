@@ -54,6 +54,9 @@ export interface State {
   focusLeft: number | null      // paused: ms left
   khatma: number                // next Quran page (1…604)
   adhan: boolean
+  /** His own adhan for Dohr…Isha (a copy in Documents\Wasla\Adhan) when adhanMine; Fajr keeps Afasy. */
+  adhanMine: boolean
+  adhanFile: string
   rappels: boolean
   done: Record<string, string>  // rappel id + day → 'done'
   smart: SmartCard | null
@@ -92,6 +95,8 @@ let s: State = {
   focusLeft: null,
   khatma: load('w.khatma', 1),
   adhan: load('w.adhan', true),
+  adhanMine: load('w.adhanMine', false),
+  adhanFile: load('w.adhanFile', ''),
   rappels: load('w.rappels', true),
   done: load('w.done', {} as Record<string, string>),
   smart: null,
@@ -102,7 +107,7 @@ let s: State = {
   busy: {},
 }
 const subs = new Set<() => void>()
-const SAVED: (keyof State)[] = ['onboarded', 'place', 'showSalat', 'economy', 'accounts', 'clips', 'shelf', 'tasks', 'note', 'focusMin', 'khatma', 'adhan', 'rappels', 'done', 'smartOn']
+const SAVED: (keyof State)[] = ['onboarded', 'place', 'showSalat', 'economy', 'accounts', 'clips', 'shelf', 'tasks', 'note', 'focusMin', 'khatma', 'adhan', 'adhanMine', 'adhanFile', 'rappels', 'done', 'smartOn']
 export function set(p: Partial<State>) {
   s = { ...s, ...p }
   for (const k of SAVED) if (k in p) localStorage.setItem('w.' + k, JSON.stringify(s[k]))

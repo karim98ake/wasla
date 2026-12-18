@@ -90,12 +90,7 @@ final class Messages: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     private var toastWork: DispatchWorkItem?
     private var activity: NSObjectProtocol?
     /// Off-screen window: the pages live here when not shown, so they stay connected.
-    private lazy var parking: NSWindow = {
-        let w = NSWindow(contentRect: NSRect(x: -6000, y: -6000, width: 1100, height: 760), styleMask: [.borderless], backing: .buffered, defer: false)
-        w.isReleasedWhenClosed = false; w.ignoresMouseEvents = true; w.collectionBehavior = [.canJoinAllSpaces, .ignoresCycle, .transient]
-        w.orderFront(nil); w.setFrameOrigin(NSPoint(x: -6000, y: -6000))
-        return w
-    }()
+    private lazy var parking = ParkingWindow.make()
     static let safariUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15"
     private lazy var bridge: String = {
         Bundle.main.url(forResource: "notify", withExtension: "js", subdirectory: "Bridge").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
@@ -116,6 +111,7 @@ final class Messages: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in self?.checkMemory() }
     }
     func checkMemory() {
+        parking.parkIfVisible()
         for (id, v) in views {
             guard let pid = (v.value(forKey: "_webProcessIdentifier") as? NSNumber)?.int32Value, pid > 0 else { continue }
             var info = rusage_info_v4()
@@ -607,5 +603,43 @@ struct VoiceBar: View {
                     .padding(.horizontal, 12).frame(height: 30).background(Capsule().fill(tint.opacity(0.85)))
             }.buttonStyle(.island)
         }
+    }
+}
+
+/// The off-screen home of the account pages (they stay connected there). macOS can bring a window that sits
+/// off every display back onto the main one: 18 Dec, after a wake with the external display, WhatsApp's page
+/// came up 1100×760 over a full-screen video, on every Space and not clickable. Whenever it lands on a
+/// display it goes straight back off-screen.
+final class ParkingWindow: NSWindow {
+    static func make() -> ParkingWindow {
+        let size = NSSize(width: 1100, height: 760)
+        let w = ParkingWindow(contentRect: NSRect(origin: offscreenOrigin(size), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        w.isReleasedWhenClosed = false; w.ignoresMouseEvents = true; w.collectionBehavior = [.canJoinAllSpaces, .ignoresCycle, .transient]
+        w.orderFront(nil); w.park()
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: NSWindow.didMoveNotification, object: w, queue: .main) { [weak w] _ in
+            MainActor.assumeIsolated { w?.parkIfVisible() }
+        }
+        // the system may move it a moment after the displays change: look now and again a little later
+        nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak w] _ in
+            MainActor.assumeIsolated {
+                w?.parkIfVisible()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak w] in w?.parkIfVisible() }
+            }
+        }
+        return w
+    }
+    /// Below and left of every display, whatever their arrangement.
+    static func offscreenOrigin(_ size: NSSize) -> NSPoint {
+        let all = NSScreen.screens.reduce(NSRect.null) { $0.union($1.frame) }
+        let u = all.isNull ? NSRect.zero : all
+        return NSPoint(x: u.minX - size.width - 2000, y: u.minY - size.height - 2000)
+    }
+    var onAnyScreen: Bool { NSScreen.screens.contains { $0.frame.intersects(frame) } }
+    func park() { setFrameOrigin(Self.offscreenOrigin(frame.size)) }
+    func parkIfVisible() {
+        guard onAnyScreen else { return }
+        park()
+        Store.log("messages parking back off-screen")
     }
 }

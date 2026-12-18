@@ -48,6 +48,26 @@ if CommandLine.arguments.dropFirst().first == "--render-notch", CommandLine.argu
 }
 // `Island --render <block> <out.png>` draws one pane to a picture and quits (checks a pane
 // without touching the island he is using).
+// The parking window goes back off-screen when the system drops it on a display (prints before/after for a
+// plain window and for ParkingWindow; both invisible, alpha 0).
+if CommandLine.arguments.dropFirst().first == "--test-parking" {
+    MainActor.assumeIsolated {
+        _ = NSApplication.shared
+        let onScreen = NSPoint(x: 720, y: 324)
+        let plain = NSWindow(contentRect: NSRect(x: -6000, y: -6000, width: 1100, height: 760), styleMask: [.borderless], backing: .buffered, defer: false)
+        let parked = ParkingWindow.make()
+        for w in [plain, parked] as [NSWindow] { w.alphaValue = 0; w.orderFront(nil); w.setFrameOrigin(onScreen) }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        func on(_ w: NSWindow) -> Bool { NSScreen.screens.contains { $0.frame.intersects(w.frame) } }
+        print("plain window on screen:", on(plain), "· parking window on screen:", on(parked), parked.frame.origin)
+    }
+    exit(0)
+}
+// Which file the adhan of Dohr…Isha plays (Réglages → Voix de l'adhan) and its length in seconds.
+if CommandLine.arguments.dropFirst().first == "--adhan-source" {
+    MainActor.assumeIsolated { print(Prefs.adhanFileNow?.path ?? "built-in", Int(Sound.duration(.adhan) ?? -1)) }
+    exit(0)
+}
 if CommandLine.arguments.dropFirst().first == "--render", CommandLine.arguments.count > 3 {
     let args = CommandLine.arguments
     MainActor.assumeIsolated {

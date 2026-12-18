@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import CoreText
 import SwiftUI
 
@@ -30,6 +31,10 @@ final class Prefs: ObservableObject {
     @Published var lyrics: Bool { didSet { UserDefaults.standard.set(lyrics, forKey: "n.lyrics") } }
     @Published var name: String { didSet { UserDefaults.standard.set(name, forKey: "n.name") } }
     @Published var faith: Faith { didSet { save("faith", faith.rawValue) } }
+    /// The adhan of Dohr, Asr, Maghrib and Isha: his own file (copied to Store.dir/adhan) when `adhanMine`,
+    /// else the built-in voice. Fajr keeps Afasy's Fajr adhan (it has « الصلاة خير من النوم »).
+    @Published var adhanMine: Bool { didSet { UserDefaults.standard.set(adhanMine, forKey: "n.adhanMine") } }
+    @Published var adhanFile: String { didSet { UserDefaults.standard.set(adhanFile, forKey: "n.adhanFile") } }
     @Published var goals: [String] { didSet { UserDefaults.standard.set(goals, forKey: "n.goals") } }
     /// Tabs he turned off in the onboarding (or in Réglages).
     @Published var tabsOff: [String] { didSet { UserDefaults.standard.set(tabsOff, forKey: "n.tabsOff") } }
@@ -58,6 +63,29 @@ final class Prefs: ObservableObject {
         if o.runModal() == .OK, !o.urls.isEmpty { setProjectRoots(o.urls) }
     }
 
+    /// His adhan file, when he chose it and it is still there.
+    nonisolated static var adhanFileNow: URL? {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "n.adhanMine"), let p = d.string(forKey: "n.adhanFile"), !p.isEmpty,
+              FileManager.default.fileExists(atPath: p) else { return nil }
+        return URL(fileURLWithPath: p)
+    }
+    /// Picks an audio file and keeps a copy in Store.dir/adhan, so it still plays if the original moves.
+    static func pickAdhanFile() {
+        let o = NSOpenPanel(); o.canChooseFiles = true; o.canChooseDirectories = false; o.allowsMultipleSelection = false
+        o.allowedContentTypes = [.audio]
+        o.message = L.t("adhanPick")
+        NSApp.activate(ignoringOtherApps: true)
+        guard o.runModal() == .OK, let src = o.url else { return }
+        let dir = Store.dir.appendingPathComponent("adhan"), fm = FileManager.default
+        try? fm.removeItem(at: dir)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let dest = dir.appendingPathComponent(src.lastPathComponent)
+        do { try fm.copyItem(at: src, to: dest) } catch { Store.log("adhan file copy failed"); return }
+        shared.adhanFile = dest.path; shared.adhanMine = true
+        Store.log("adhan file set (\(src.pathExtension))")
+    }
+
     private init() {
         let d = UserDefaults.standard
         func get<T: RawRepresentable>(_ k: String, _ def: T) -> T where T.RawValue == String { d.string(forKey: "n.\(k)").flatMap(T.init(rawValue:)) ?? def }
@@ -75,6 +103,8 @@ final class Prefs: ObservableObject {
         lyrics = d.object(forKey: "n.lyrics") as? Bool ?? true
         name = d.string(forKey: "n.name") ?? ""
         faith = get("faith", Faith.islam)
+        adhanMine = d.bool(forKey: "n.adhanMine")
+        adhanFile = d.string(forKey: "n.adhanFile") ?? ""
         goals = d.stringArray(forKey: "n.goals") ?? []
         tabsOff = d.stringArray(forKey: "n.tabsOff") ?? Self.newUserTabsOff
         onboarded = d.bool(forKey: "n.onboarded")
@@ -246,6 +276,10 @@ enum L {
         "light": ["Byed", "Clair", "Light", "فاتح"],
         "back": ["Rje3", "Retour", "Back", "رجوع"],
         "faith": ["Rou7", "Spiritualité", "Spirit", "روحانيات"],
+        "adhanVoice": ["Sout l-adhan", "Voix de l'adhan", "Adhan voice", "صوت الأذان"],
+        "adhanMine": ["Fichier dyali…", "Mon fichier…", "My file…", "ملف من عندي…"],
+        "adhanListen": ["Sme3", "Écouter", "Listen", "استمع"],
+        "adhanPick": ["Khtar l-adhan (mp3, m4a…). Ghadi ykhdem f Dohr, 3asr, Maghrib w 3icha; Fajr yb9a b sout Afasy.", "Choisis ton adhan (mp3, m4a…). Il sonnera à Dohr, Asr, Maghrib et Isha ; Fajr garde la voix d'Afasy.", "Choose your adhan (mp3, m4a…). It plays at Dohr, Asr, Maghrib and Isha; Fajr keeps Afasy's voice.", "اختر الأذان (mp3، m4a…). يُرفع في الظهر والعصر والمغرب والعشاء، والفجر بصوت العفاسي."],
         "obHello": ["Mer7ba bik f Wasla", "Bienvenue dans Wasla", "Welcome to Wasla", "مرحبًا بك في وصلة"],
         "obHelloSub": ["L-messages, l-IA, l-fichiers w n-nhar dyalek, kolchi f l-notch. Khtar l-lougha.", "Tes messages, tes IA, tes fichiers et ta journée, dans l'encoche. Choisis ta langue.", "Your messages, AIs, files and day, in the notch. Pick your language.", "رسائلك وذكاؤك الاصطناعي وملفاتك ويومك في الشق. اختر لغتك."],
         "obBegin": ["Yallah nbdaw", "Commencer", "Let's go", "لنبدأ"],

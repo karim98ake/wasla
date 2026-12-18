@@ -315,6 +315,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--rose); outl
 .sq-adhkar .btn { justify-content: center; }
 .sq-toggles { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; }
 .sq-toggles label { display: flex; align-items: center; gap: 10px; }
+.sq-voice { display: flex; align-items: center; gap: 6px; }
+.sq-voice .seg { min-width: 0; flex: 1; }
+.sq-voice .seg button { white-space: nowrap; flex: none; }
+.sq-voice .seg button + button { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sq-listen { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--card2); font-size: 11px; }
+.sq-listen:hover { background: var(--line); }
 @font-face { font-family: 'Warsh'; src: url(./quran-data/uthmanic_warsh_v21.ttf); font-display: block; }
 .mushaf { display: flex; flex-direction: column; gap: 10px; min-height: 0; background: #F7F1E3; color: #1d1a14; }
 .mushaf-top { display: flex; align-items: center; gap: 10px; }

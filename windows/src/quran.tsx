@@ -6,7 +6,7 @@ import { t } from './i18n'
 import { methodName, next as nextPrayer, times } from './salat'
 import { Art, Card, Icon, Toggle } from './ui'
 import { hm, left } from './App'
-import { markDone } from './rappels'
+import { adhanPlaying, markDone, pickAdhanFile, playAdhan, stopAdhan } from './rappels'
 import warshUrl from './quran-data/warsh.json?url'
 import adhkarUrl from './quran-data/adhkar.json?url'
 
@@ -46,6 +46,17 @@ export function SalatQuran({ now }: { now: Date }) {
         </div>
         <div className="sq-toggles">
           <label><Toggle on={st.adhan} label={t('adhan')} onChange={(v) => set({ adhan: v })} /> {t('adhan')}</label>
+          <div className="sq-voice" title={t('adhanVoice')}>
+            <div className="seg small-seg">
+              <button className={st.adhanMine ? '' : 'on'} onClick={() => set({ adhanMine: false })}>Mokhtar Hadj Slimane</button>
+              {/* his file: picks one the first time, then switches to it; picks again once it is on */}
+              <button className={st.adhanMine ? 'on' : ''} title={(st.adhanFile ? fileName(st.adhanFile) + ' — ' : '') + t('adhanPick')}
+                onClick={() => (st.adhanMine || !st.adhanFile ? pickAdhanFile() : set({ adhanMine: true }))}>
+                {st.adhanFile ? fileName(st.adhanFile) : t('adhanMine')}
+              </button>
+            </div>
+            <button className="sq-listen" aria-label={t('adhanListen')} title={t('adhanListen')} onClick={() => (adhanPlaying() ? stopAdhan() : playAdhan(false, true))}>▶</button>
+          </div>
           <label><Toggle on={st.rappels} label={t('rappelsOn')} onChange={(v) => set({ rappels: v })} /> {t('rappelsOn')}</label>
         </div>
       </div>
@@ -120,3 +131,5 @@ export function AdhkarReader({ which }: { which: 'adhkar-sbah' | 'adhkar-masa' }
     </div>
   )
 }
+
+const fileName = (p: string) => p.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, '')

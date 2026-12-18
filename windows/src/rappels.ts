@@ -1,7 +1,9 @@
 // Reminders in their time, from the prayer times (same windows as the Mac app's Rappels.swift):
 // adhkar of the morning Fajr+10 → Dohr, of the evening Asr+15 → Maghrib+30 (again every 45 min, 3 times, until
 // marked done), the Quran every hour Fajr+30 → Isha+60. And the adhan at each prayer.
-import { get, set, type Rappel } from './store'
+import { convertFileSrc } from '@tauri-apps/api/core'
+import { open as pick } from '@tauri-apps/plugin-dialog'
+import { call, get, set, type Rappel } from './store'
 import { times } from './salat'
 import { t } from './i18n'
 import adhanUrl from './audio/adhan.mp3?url'
@@ -9,10 +11,27 @@ import fajrUrl from './audio/adhan-fajr.mp3?url'
 
 const audio = new Audio()
 export const stopAdhan = () => { audio.pause(); audio.currentTime = 0 }
-export function playAdhan(fajr: boolean) {
-  if (!get().adhan) return
-  audio.src = fajr ? fajrUrl : adhanUrl
+/** `listen`: the « Écouter » button, which plays even with the adhan sound off. */
+export function playAdhan(fajr: boolean, listen = false) {
+  const st = get()
+  if (!st.adhan && !listen) return
+  const mine = !fajr && st.adhanMine && st.adhanFile ? convertFileSrc(st.adhanFile) : ''
+  // his file gone or unreadable: the built-in voice instead of silence
+  audio.onerror = mine ? () => { audio.onerror = null; audio.src = adhanUrl; audio.play().catch(() => {}) } : null
+  audio.src = mine || (fajr ? fajrUrl : adhanUrl)
   audio.play().catch(() => {})
+}
+/** Picks an audio file and keeps a copy in Documents\Wasla\Adhan, so it still plays if the original moves. */
+export async function pickAdhanFile() {
+  const p = await pick({ multiple: false, directory: false, filters: [{ name: 'Audio', extensions: ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus'] }] })
+  if (typeof p !== 'string') return
+  const data = await call<string>('read_b64', { path: p })
+  if (!data) return
+  const old = get().adhanFile
+  const saved = await call<string>('write_b64', { name: p.split(/[\\/]/).pop() || 'adhan.mp3', data, kind: 'Adhan' })
+  if (!saved) return
+  if (old && old !== saved) call('delete_file', { path: old })
+  set({ adhanFile: saved, adhanMine: true })
 }
 export const adhanPlaying = () => !audio.paused
 

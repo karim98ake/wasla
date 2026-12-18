@@ -1150,6 +1150,18 @@ struct SettingsTab: View {
                         Chip(label: L.t("lightM"), on: p.motion == .light) { p.motion = .light }
                         Chip(label: L.t("still"), on: p.motion == .still) { p.motion = .still }
                     }
+                    if p.muslim {
+                        row(L.t("adhanVoice")) {
+                            Chip(label: "Mokhtar Hadj Slimane", on: !p.adhanMine) { p.adhanMine = false }
+                            // his file: picks one the first time, then switches to it; picks again once it is on
+                            Chip(label: p.adhanFile.isEmpty ? L.t("adhanMine") : Self.short(URL(fileURLWithPath: p.adhanFile).deletingPathExtension().lastPathComponent),
+                                 on: p.adhanMine, icon: "folder.fill") {
+                                let have = !p.adhanFile.isEmpty && FileManager.default.fileExists(atPath: p.adhanFile)
+                                if p.adhanMine || !have { Prefs.pickAdhanFile() } else { p.adhanMine = true }
+                            }.help(L.t("adhanPick"))
+                            Chip(label: L.t("adhanListen"), icon: "play.fill") { Sound.adhanPlaying ? Sound.stopAdhan() : Sound.play(.adhan) }
+                        }
+                    }
                     HStack(spacing: 8) {
                         Chip(label: L.t("sprites"), on: p.sprites, icon: "pawprint.fill") { p.sprites.toggle() }
                         Chip(label: L.t("lyricsP"), on: p.lyrics, icon: "quote.bubble.fill") { p.lyrics.toggle() }
@@ -1161,6 +1173,7 @@ struct SettingsTab: View {
         }
         .fixedSize(horizontal: false, vertical: true)
     }
+    static func short(_ s: String) -> String { s.count > 20 ? s.prefix(19).trimmingCharacters(in: .whitespaces) + "…" : s }
     func row<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title).font(Fonts.t(12, .semibold)).foregroundStyle(p.muted)
